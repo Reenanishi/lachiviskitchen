@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 // transformers.js loads its ONNX WebAssembly runtime from jsDelivr at run time (allowed in _headers). Vite also
-// emits a bundled 21 MB copy that is never requested; drop it so deploys stay small and under Pages' 25 MiB file limit.
+// emits a bundled 21 MB copy that is never requested; drop it so deploys stay small and under the 25 MiB per-file asset limit.
 const dropUnusedWasm = () => ({
   name: 'drop-unused-onnx-wasm',
   apply: 'build',
@@ -13,8 +13,8 @@ const dropUnusedWasm = () => ({
   },
 });
 
-// Static front-end lives in web/, builds to dist/ (Cloudflare Pages output). The API is served by
-// Pages Functions (functions/ + src/server), so in dev we proxy /api to `wrangler pages dev`.
+// Static front-end lives in web/, builds to dist/ (Worker static assets). The API is served by
+// the Worker (src/worker.js + src/server), so in dev we proxy /api to `wrangler dev`.
 export default defineConfig({
   root: 'web',
   plugins: [dropUnusedWasm()],
