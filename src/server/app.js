@@ -5,6 +5,7 @@ import { assertCsrf, SAFE_METHODS } from './security/csrf.js';
 import { loadSession } from './security/session.js';
 import { rateLimit, purgeRateLimits } from './security/ratelimit.js';
 import { getConfig } from './config.js';
+import { resolveDb } from './db/index.js';
 
 import * as meta from './routes/meta.js';
 import * as auth from './routes/auth.js';
@@ -28,7 +29,7 @@ export async function handleApi(request, env, execCtx) {
   const url = new URL(request.url);
   const pathname = url.pathname.replace(/^\/api/, '') || '/';
   try {
-    if (!env.DB) throw new HttpError(500, 'Database binding "DB" is not configured');
+    const db = resolveDb(env);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { Allow: 'GET, POST, PUT, DELETE' } });
 
     const found = router.match(request.method, pathname);
@@ -41,7 +42,7 @@ export async function handleApi(request, env, execCtx) {
     if (mutating && opts.csrf !== false) assertCsrf(request);
 
     const ctx = {
-      request, env, url, params, db: env.DB,
+      request, env, url, params, db,
       config: getConfig(env),
       ip: clientIp(request),
       waitUntil: (p) => execCtx?.waitUntil?.(p),
@@ -50,7 +51,7 @@ export async function handleApi(request, env, execCtx) {
       body: () => readJson(request, opts.maxBody),
     };
 
-    const session = await loadSession(env.DB, request);
+    const session = await loadSession(db, request);
     if (session) { ctx.session = session; ctx.user = session.user; }
     if (opts.auth && !ctx.user) throw new HttpError(401, 'Please sign in first');
     if (opts.role && ctx.user?.role !== opts.role) throw new HttpError(403, 'Not allowed');
@@ -58,9 +59,9 @@ export async function handleApi(request, env, execCtx) {
     const rl = opts.limit ?? (mutating ? DEFAULT_WRITE_LIMIT : null);
     if (rl) {
       const who = rl.perUser && ctx.user ? `u:${ctx.user.id}` : `ip:${ctx.ip}`;
-      await rateLimit(env.DB, `${rl.name}:${who}`, rl.limit, rl.window);
+      await rateLimit(db, `${rl.name}:${who}`, rl.limit, rl.window);
     }
-    if (mutating && Math.random() < 0.02) ctx.waitUntil(purgeRateLimits(env.DB));
+    if (mutating && Math.random() < 0.02) ctx.waitUntil(purgeRateLimits(db));
 
     const result = await route.handler(ctx);
     return result instanceof Response ? result : json(result ?? { ok: true });

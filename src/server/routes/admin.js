@@ -58,12 +58,13 @@ export function register(r) {
   r.get('/admin/chat', async ({ db }) => {
     const { results } = await db
       .prepare(
-        `SELECT u.id AS userId, u.name, u.email, u.phone,
-                MAX(m.id) AS lastId,
-                (SELECT body FROM chat_messages x WHERE x.id = MAX(m.id)) AS lastBody,
-                SUM(CASE WHEN m.sender = 'customer' AND m.read_by_owner = 0 THEN 1 ELSE 0 END) AS unread
-           FROM chat_messages m JOIN users u ON u.id = m.thread_user_id
-          GROUP BY u.id ORDER BY lastId DESC LIMIT 50`,
+        `SELECT u.id AS userId, u.name, u.email, u.phone, t.lastId, c.body AS lastBody, t.unread
+           FROM (SELECT thread_user_id, MAX(id) AS lastId,
+                        SUM(CASE WHEN sender = 'customer' AND read_by_owner = 0 THEN 1 ELSE 0 END) AS unread
+                   FROM chat_messages GROUP BY thread_user_id) t
+           JOIN users u ON u.id = t.thread_user_id
+           JOIN chat_messages c ON c.id = t.lastId
+          ORDER BY t.lastId DESC LIMIT 50`,
       )
       .all();
     return { threads: results };

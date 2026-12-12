@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="La Chivi's Kitchen logo">
+  <circle cx="32" cy="32" r="30" fill="#C8553D"/>
+  <path d="M18 30c-3.3-1.2-5.5-4.3-5.5-7.8 0-4.6 3.7-8.2 8.2-8.2 1.2 0 2.3.2 3.3.7 1.5-2.7 4.4-4.5 7.7-4.5s6.2 1.8 7.7 4.5c1-.5 2.1-.7 3.3-.7 4.5 0 8.2 3.6 8.2 8.2 0 3.5-2.2 6.6-5.5 7.8V38H18v-8z" fill="#FFF8F0"/>
+  <rect x="18" y="38" width="28" height="4" rx="2" fill="#F2D6A2"/>
+  <path d="M16 46h32c0 6-6 10-16 10S16 52 16 46z" fill="#2F5D50"/>
+  <path d="M26 49c2 1.5 4 1.5 6 0s4-1.5 6 0" fill="none" stroke="#FFF8F0" stroke-width="2" stroke-linecap="round"/>
+</svg>

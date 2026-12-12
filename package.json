@@ -7,13 +7,16 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "npm run build && wrangler pages dev dist --d1 DB --port 8788",
+    "preview": "npm run build && wrangler pages dev dist --port 8788",
     "db:migrate:local": "wrangler d1 migrations apply lachivis-kitchen --local",
     "db:migrate:remote": "wrangler d1 migrations apply lachivis-kitchen --remote",
     "db:seed:local": "wrangler d1 execute lachivis-kitchen --local --file=seeds/dev-sample.sql",
     "deploy": "npm run build && wrangler pages deploy dist --project-name lachivis-kitchen",
-    "test": "node --test \"test/unit/*.test.js\"",
-    "test:integration": "node --test \"test/integration/*.test.js\""
+    "test": "node --test \"test/unit/*.test.js\" \"test/integration/*.test.js\"",
+    "db:migrate:sqlite": "node scripts/migrate-sqlite.js",
+    "db:seed:sqlite": "node scripts/migrate-sqlite.js --seed",
+    "dev:sqlite": "node scripts/dev-server.js",
+    "test:wrangler": "BASE_URL=http://localhost:8788 node --test \"test/integration/*.test.js\""
   },
   "dependencies": {
     "@huggingface/transformers": "^3.7.0"
@@ -21,5 +24,8 @@
   "devDependencies": {
     "vite": "^6.3.0",
     "wrangler": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=22.13"
   }
 }

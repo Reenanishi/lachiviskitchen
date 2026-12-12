@@ -1,16 +1,20 @@
-// End-to-end API test against a running `wrangler pages dev` (fresh local D1 recommended).
-//   npm run preview   (terminal 1)     BASE_URL=http://localhost:8788 node --test test/integration/
+// End-to-end API test. By default it runs the real API handler in-process against in-memory SQLite.
+// Set BASE_URL (e.g. http://localhost:8788 from `wrangler pages dev`) to run the same flow against D1/miniflare.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createTestApp } from '../helpers/inprocess.js';
 
-const BASE = process.env.BASE_URL;
-const skip = !BASE;
+const REMOTE = process.env.BASE_URL;
+const app = REMOTE ? null : createTestApp();
+const BASE = REMOTE || app.base;
+const doFetch = REMOTE ? fetch : app.fetch;
+const skip = false;
 
 class Client {
   constructor() { this.cookies = new Map(); this.csrf = null; }
   async req(method, path, body, headers = {}) {
     const cookie = [...this.cookies].map(([k, v]) => `${k}=${v}`).join('; ');
-    const res = await fetch(BASE + path, {
+    const res = await doFetch(BASE + path, {
       method,
       headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(cookie ? { Cookie: cookie } : {}), ...(this.csrf && method !== 'GET' ? { 'X-CSRF-Token': this.csrf } : {}), ...headers },
       body: body ? JSON.stringify(body) : undefined,
@@ -165,9 +169,31 @@ test('API flow', { skip }, async (t) => {
     assert.equal((await bob.req('GET', '/api/chat')).data.messages.length, 0);
   });
 
+  await t.test('owner dashboard (in-process only: promotes a user directly in SQLite)', { skip: !!REMOTE }, async () => {
+    app.db.exec(`UPDATE users SET role = 'owner' WHERE email = '${email}'`);
+    const owner = alice;
+    assert.equal((await bob.req('GET', '/api/admin/summary')).status, 403);
+    const sum = (await owner.req('GET', '/api/admin/summary')).data;
+    assert.ok(sum.pendingOrders >= 2 && sum.unreadMessages >= 1);
+    const threads = (await owner.req('GET', '/api/admin/chat')).data.threads;
+    assert.equal(threads.length, 1);
+    assert.equal(threads[0].lastBody, 'Hi! Is the flan nut free?');
+    const reply = await owner.req('POST', `/api/admin/chat/${threads[0].userId}`, { body: 'Yes, nut free!' });
+    assert.equal(reply.status, 201);
+    assert.equal((await owner.req('GET', '/api/admin/orders')).data.orders.length, 2);
+    assert.equal((await owner.req('GET', '/api/admin/bookings')).data.bookings.length, 3);
+    const orderId = (await owner.req('GET', '/api/admin/orders')).data.orders[0].id;
+    assert.equal((await owner.req('POST', `/api/admin/orders/${orderId}/status`, { status: 'confirmed' })).status, 200);
+    assert.equal((await owner.req('POST', `/api/admin/orders/${orderId}/status`, { status: 'bogus' })).status, 422);
+    assert.equal((await owner.req('PUT', '/api/admin/menu/1', { available: false })).status, 200);
+    const menu = (await owner.req('GET', '/api/menu')).data.items;
+    assert.equal(menu[0].available, false);
+    assert.equal((await owner.req('POST', '/api/orders', { items: [{ menuItemId: 1, quantity: 1 }] })).status, 422);
+  });
+
   await t.test('rejects non-JSON and oversize bodies', async () => {
     const c = await new Client().init();
-    const res = await fetch(BASE + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'text/plain', Cookie: [...c.cookies].map(([k, v]) => `${k}=${v}`).join('; '), 'X-CSRF-Token': c.csrf }, body: '{}' });
+    const res = await doFetch(BASE + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'text/plain', Cookie: [...c.cookies].map(([k, v]) => `${k}=${v}`).join('; '), 'X-CSRF-Token': c.csrf }, body: '{}' });
     assert.equal(res.status, 415);
   });
 });
