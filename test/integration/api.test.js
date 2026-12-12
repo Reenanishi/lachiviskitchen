@@ -1,5 +1,5 @@
 // End-to-end API test. By default it runs the real API handler in-process against in-memory SQLite.
-// Set BASE_URL (e.g. http://localhost:8788 from `wrangler pages dev`) to run the same flow against D1/miniflare.
+// Set BASE_URL (e.g. http://localhost:8788 from `wrangler dev`) to run the same flow against D1/miniflare.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createTestApp } from '../helpers/inprocess.js';

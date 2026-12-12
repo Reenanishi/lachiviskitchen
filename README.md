@@ -4,8 +4,8 @@ Website for a homemade kitchen (**lachiviskitchen.com**): menu with in-browser s
 
 | Layer | Choice | Why (cheapest) |
 |---|---|---|
-| Hosting | Cloudflare Pages (static `dist/`) | free, unlimited static bandwidth |
-| API | Pages Functions (Workers) in `functions/api/[[path]].js` -> `src/server` | free tier: 100k requests/day |
+| Hosting | Cloudflare Worker serving static assets (`dist/`) | free, unlimited static asset requests |
+| API | Same Worker (`src/worker.js` -> `src/server`; Pages Functions copy in `functions/`) | free tier: 100k requests/day |
 | Database | Cloudflare D1 = **SQLite** | free tier: 5 GB, 5M reads/day |
 | Local dev / tests | Plain **SQLite** (`node:sqlite`) | no Cloudflare tooling needed |
 | Search | transformers.js (all-MiniLM-L6-v2) in the browser + keyword fallback | no backend, no per-query cost |
@@ -18,7 +18,8 @@ web/                    front-end (vanilla JS modules, Vite)
   src/components/       one file per feature: menu, reviews, booking, swap, account, chat, admin, cart, ...
   src/search/           keyword.js, semantic.js, index.js (hybrid ranking)
   src/lib/              api client (CSRF), store, router, dom helpers
-  public/_headers       security headers + CSP for Pages
+  public/_headers       security headers + CSP (served by Worker assets and Pages)
+src/worker.js            Worker entry: /api/* -> src/server, everything else -> static assets
 functions/api/          Pages Function entry (one catch-all, delegates to src/server)
 src/server/
   app.js                router + CSRF, auth, rate limiting, error handling
@@ -76,29 +77,64 @@ Covers password hashing, CSRF/origin checks, validation, booking and cart rules,
 
 ## Deploy to Cloudflare
 
-1. **Create the database** and put the printed `database_id` into `wrangler.toml`:
+The site deploys as **one Cloudflare Worker** (`wrangler.toml`): the Vite build in `dist/` is served as static assets, and `/api/*` runs the API (`src/worker.js` -> `src/server`) with the D1 database bound as `DB`. This is the same setup the dashboard's Workers Builds uses, so the default deploy command works as is.
+
+### A. Git-connected deploy from the Cloudflare dashboard (Workers & Pages -> Create -> Workers -> Import a repository)
+
+| Setting | Value |
+|---|---|
+| Git repository | `Reenanishi/lachiviskitchen`, production branch `main` |
+| Project / Worker name | `lachivis-kitchen` (must match `name` in `wrangler.toml`) |
+| Root directory | `/` (leave empty: the repo root, where `package.json` and `wrangler.toml` live) |
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` (the default) |
+| Non-production branch deploy command | `npx wrangler versions upload` (the default) |
+| Node version | 22.13 or newer (`engines` in `package.json`; set build variable `NODE_VERSION` = `22` if needed) |
+
+The build prints `../dist/...` because Vite's root is `web/` and it writes to `<repo>/dist`; that is expected.
+
+The first `npx wrangler deploy` creates the D1 database `lachivis-kitchen` automatically (the binding in `wrangler.toml` has no `database_id`). Then create its tables **once**:
+
+```bash
+npx wrangler login
+npm run db:migrate:remote      # npx wrangler d1 migrations apply lachivis-kitchen --remote
+```
+
+To have every deploy also apply new migrations (safe to repeat), set the dashboard **Deploy command** to `npx wrangler deploy && npx wrangler d1 migrations apply lachivis-kitchen --remote` instead.
+
+Then, in the Worker's **Settings -> Variables and Secrets**, add the secret `GMAIL_APP_PASSWORD` (or use the CLI, step 3 below), and in **Settings -> Domains & Routes** add the custom domains `lachiviskitchen.com` and `www.lachiviskitchen.com`.
+
+### B. Deploy from your computer
+
+1. **Edit `wrangler.toml` `[vars]`** (not secret): `OWNER_PHONE` (digits only with country code, e.g. `15551234567`), `OWNER_EMAIL` (inbox for notifications), `GMAIL_USER`, `SITE_TIMEZONE`, booking slots/days.
+2. **Build, deploy and migrate:**
    ```bash
    npx wrangler login
-   npx wrangler d1 create lachivis-kitchen
-   npm run db:migrate:remote
+   npm run deploy      # npm run build && wrangler deploy && wrangler d1 migrations apply lachivis-kitchen --remote
    ```
-2. **Edit `wrangler.toml` `[vars]`** (not secret): `OWNER_PHONE` (digits only with country code, e.g. `15551234567`), `OWNER_EMAIL` (inbox for notifications), `GMAIL_USER`, `SITE_TIMEZONE`, booking slots/days.
-3. **Create the Pages project and deploy:**
+3. **Set secrets** (never commit them):
    ```bash
-   npm run deploy      # builds, then `wrangler pages deploy dist --project-name lachivis-kitchen`
+   npx wrangler secret put GMAIL_APP_PASSWORD
    ```
-   Or connect the Git repo in the dashboard (build command `npm run build`, output directory `dist`).
-4. **Set secrets** (never commit them):
-   ```bash
-   npx wrangler pages secret put GMAIL_APP_PASSWORD --project-name lachivis-kitchen
-   ```
-5. **Custom domain:** Pages project -> Custom domains -> add `lachiviskitchen.com` (and `www`).
-6. **Make yourself the owner** (sign up on the site first, then):
+4. **Custom domain:** dashboard -> the Worker -> Settings -> Domains & Routes -> add `lachiviskitchen.com` (and `www`). Or uncomment a `routes` entry in `wrangler.toml`.
+5. **Make yourself the owner** (sign up on the site first, then):
    ```bash
    npx wrangler d1 execute lachivis-kitchen --remote --command "UPDATE users SET role='owner' WHERE email='you@gmail.com'"
    ```
    This unlocks the **Owner** page: orders, bookings, chat inbox, menu availability/prices.
-7. **Edit the menu** with SQL (`menu_items` table) or the Owner page (price/availability).
+6. **Edit the menu** with SQL (`menu_items` table) or the Owner page (price/availability).
+
+If you already created the database with `npx wrangler d1 create lachivis-kitchen`, add its id as `database_id` under `[[d1_databases]]` in `wrangler.toml`.
+
+### Alternative: Cloudflare Pages (`wrangler pages deploy`)
+
+The `functions/` folder keeps a Pages Functions version of the API, so this also works:
+
+```bash
+npm run deploy:pages      # npm run build && wrangler pages deploy dist --project-name lachivis-kitchen
+```
+
+With Pages, `wrangler.toml` is ignored (wrangler prints a warning), so set the `DB` D1 binding, the `[vars]` values and secrets in the Pages project's dashboard settings. In a Pages Git integration use build command `npm run build`, output directory `dist`, root directory `/`. Pages and the Worker are separate projects: use one or the other for the live domain.
 
 ### Required secrets and settings
 
@@ -115,7 +151,7 @@ Set `MAIL_PROVIDER = "none"` to disable email (messages are only logged).
 
 * Default is Gmail SMTP (`smtp.gmail.com:465`, implicit TLS) from the Worker via `cloudflare:sockets`; this is free and needs only an App Password. Gmail sends from the authenticated Gmail address and has daily send limits (about 500/day), plenty for a home kitchen.
 * The classic free "MailChannels from Workers" route was discontinued by MailChannels, so it is only offered here as an API-key provider.
-* Mail is sent with `waitUntil`, so a mail failure never blocks or fails a booking/order; errors are logged (`wrangler pages deployment tail`).
+* Mail is sent with `waitUntil`, so a mail failure never blocks or fails a booking/order; errors are logged (`npx wrangler tail`).
 
 ## Security summary
 
@@ -138,5 +174,5 @@ Set `MAIL_PROVIDER = "none"` to disable email (messages are only logged).
 
 ## Known limits
 
-* The Gmail SMTP client is unit-tested against a fake SMTP server but has not been exercised against real Gmail from a deployed Worker; check it once after deploy (place a test order and look at `wrangler pages deployment tail`).
+* The Gmail SMTP client is unit-tested against a fake SMTP server but has not been exercised against real Gmail from a deployed Worker; check it once after deploy (place a test order and look at `npx wrangler tail`).
 * Production deploy to Cloudflare was not performed from this repo (no Cloudflare credentials); everything was verified locally on SQLite and wrangler/miniflare D1.
