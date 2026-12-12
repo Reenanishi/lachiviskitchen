@@ -28,6 +28,7 @@ src/server/
   mail/                 smtp.js, providers (gmail-smtp | resend | mailchannels), templates.js
   db/                   index.js (portable DB interface) and sqlite-node.js (local SQLite adapter)
 migrations/             plain SQLite SQL, applied by both wrangler (D1) and scripts/migrate-sqlite.js
+db/                     paste-ready D1 console fallback (d1-schema.sql, d1-mark-migrated.sql); not run by wrangler
 seeds/dev-sample.sql    DEV-ONLY sample reviews
 scripts/                migrate-sqlite.js, dev-server.js (SQLite dev server)
 test/                   unit + integration tests (run on SQLite)
@@ -135,6 +136,15 @@ npm run deploy:pages      # npm run build && wrangler pages deploy dist --projec
 ```
 
 With Pages, `wrangler.toml` is ignored (wrangler prints a warning), so set the `DB` D1 binding, the `[vars]` values and secrets in the Pages project's dashboard settings. In a Pages Git integration use build command `npm run build`, output directory `dist`, root directory `/`. Pages and the Worker are separate projects: use one or the other for the live domain.
+
+### Fallback: paste the schema into the D1 console
+
+Normally tables are created with `npm run db:migrate:remote` (or the deploy command). If you cannot run wrangler, open the D1 database in the dashboard (Storage & Databases -> D1 -> `lachivis-kitchen` -> Console) and paste:
+
+1. `db/d1-schema.sql`: all of `migrations/` combined in order (tables, indexes, starter menu), one statement after another.
+2. `db/d1-mark-migrated.sql`: records those migrations in `d1_migrations`. **Do not skip this step** if you will ever run `wrangler d1 migrations apply` or use a deploy command that does, otherwise wrangler tries to re-run `0001_init.sql` and fails with "table users already exists".
+
+These files live in `db/`, not `migrations/`, so wrangler never runs them. Use them only on an empty database. When you add a migration (`migrations/000N_<name>.sql`), append its statements to `db/d1-schema.sql` and its filename to the `INSERT` in `db/d1-mark-migrated.sql`, so the fallback stays in sync. Avoid `;` inside `--` comments in these files, as the console may split statements there.
 
 ### Required secrets and settings
 
