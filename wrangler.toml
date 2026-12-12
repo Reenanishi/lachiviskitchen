@@ -1,0 +1,32 @@
+name = "lachivis-kitchen"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "dist"
+
+# Non-secret settings. Secrets (SMTP password etc.) go in `wrangler pages secret put` / the dashboard.
+[vars]
+SITE_NAME = "La Chivi's Kitchen"
+SITE_TIMEZONE = "America/Los_Angeles"
+# Owner phone in international format, digits only (no +): used for WhatsApp / SMS deep links.
+OWNER_PHONE = "15555550123"
+# Where owner notifications are sent (your Gmail). Not a secret, but change it!
+OWNER_EMAIL = "owner@example.com"
+# 30-minute conversation slots offered each day (local kitchen time).
+CONVERSATION_SLOTS = "09:00,09:30,10:00,10:30,11:00,13:00,13:30,14:00,14:30,15:00,16:00,16:30,17:00"
+# Days of the week conversations are offered (0=Sun ... 6=Sat).
+CONVERSATION_DAYS = "1,2,3,4,5,6"
+# Catering needs at least this many days' notice, and bookings open this many days ahead.
+CATERING_MIN_LEAD_DAYS = "3"
+BOOKING_MAX_AHEAD_DAYS = "120"
+# Email transport: gmail-smtp | resend | mailchannels | none
+MAIL_PROVIDER = "gmail-smtp"
+# Gmail address that authenticates SMTP (secret value of the password is GMAIL_APP_PASSWORD).
+GMAIL_USER = "owner@example.com"
+MAIL_FROM_NAME = "La Chivi's Kitchen"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "lachivis-kitchen"
+# Replace after running: npx wrangler d1 create lachivis-kitchen
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
