@@ -29,7 +29,7 @@ src/server/
   db/                   index.js (portable DB interface) and sqlite-node.js (local SQLite adapter)
 migrations/             plain SQLite SQL, applied by both wrangler (D1) and scripts/migrate-sqlite.js
 db/                     paste-ready D1 console fallback (d1-schema.sql, d1-mark-migrated.sql); not run by wrangler
-seeds/dev-sample.sql    DEV-ONLY sample reviews
+seeds/dev-sample.sql    optional local re-seed of the same sample reviews
 scripts/                migrate-sqlite.js, dev-server.js (SQLite dev server)
 test/                   unit + integration tests (run on SQLite)
 ```
@@ -191,7 +191,7 @@ Set `MAIL_PROVIDER = "none"` to disable email (messages are only logged).
 
 ## Assumptions (change freely)
 
-* Brand name "La Chivis's Kitchen"; the starter menu, prices and review text are placeholders. `seeds/dev-sample.sql` sample reviews are for local preview only; do not load them in production.
+* Brand name "La Chivis's Kitchen". Default five-star sample reviews ship in `migrations/0005_sample_reviews.sql` (disabled sample accounts). Owners can delete them from the API later if desired.
 * Orders are requests: no online payment. The owner confirms, and payment is collected at pickup/delivery (Stripe could be added as a new `routes/payments.js` module).
 * Conversations are 30-minute slots on configurable weekdays; catering reserves a whole day (one event per day) with 3 days' notice. Double booking is blocked by a unique index in the database.
 * One review per customer (editable). New reviews publish immediately; the owner can delete reviews via `DELETE /api/admin/reviews/:id` (no UI yet).
