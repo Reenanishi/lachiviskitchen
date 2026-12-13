@@ -1,6 +1,6 @@
 # La Chivis's Kitchen
 
-Website for a homemade kitchen (**lachiviskitchen.com**): menu with in-browser semantic search, reviews, orders with one-tap reorder, conversation and catering bookings, a swap board, chat, and WhatsApp/SMS/call shortcuts. Built to run on Cloudflare's free tier.
+Website for a homemade kitchen (**lachiviskitchen.com**): menu with in-browser semantic search, reviews, orders with one-tap reorder, conversation and catering bookings, chat, and WhatsApp/SMS/call shortcuts. Built to run on Cloudflare's free tier.
 
 | Layer | Choice | Why (cheapest) |
 |---|---|---|
@@ -15,7 +15,7 @@ Website for a homemade kitchen (**lachiviskitchen.com**): menu with in-browser s
 
 ```
 web/                    front-end (vanilla JS modules, Vite)
-  src/components/       one file per feature: menu, reviews, booking, swap, account, chat, admin, cart, ...
+  src/components/       one file per feature: menu, reviews, booking, account, chat, admin, cart, ...
   src/search/           keyword.js, semantic.js, index.js (hybrid ranking)
   src/lib/              api client (CSRF), store, router, dom helpers
   public/_headers       security headers + CSP (served by Worker assets and Pages)
@@ -23,7 +23,7 @@ src/worker.js            Worker entry: /api/* -> src/server, everything else -> 
 functions/api/          Pages Function entry (one catch-all, delegates to src/server)
 src/server/
   app.js                router + CSRF, auth, rate limiting, error handling
-  routes/               one module per feature (auth, menu, reviews, bookings, orders, swaps, chat, admin)
+  routes/               one module per feature (auth, menu, reviews, bookings, orders, chat, admin)
   security/             password (PBKDF2), session, csrf, ratelimit
   mail/                 smtp.js, providers (gmail-smtp | resend | mailchannels), templates.js
   db/                   index.js (portable DB interface) and sqlite-node.js (local SQLite adapter)
@@ -84,7 +84,7 @@ npm test                # unit + full API integration flow, in-process on in-mem
 npm run test:wrangler   # same API flow against a running `npm run preview` (D1/miniflare). Use a fresh DB: rm -rf .wrangler/state && npm run db:migrate:local
 ```
 
-Covers password hashing, CSRF/origin checks, validation, booking and cart rules, the SMTP client (fake server), keyword search, the SQLite adapter, and the end-to-end API (signup/login, rate limit, IDOR checks, orders + reorder, double-booking prevention, swaps, chat, owner dashboard).
+Covers password hashing, CSRF/origin checks, validation, booking and cart rules, the SMTP client (fake server), keyword search, the SQLite adapter, and the end-to-end API (signup/login, rate limit, IDOR checks, orders + reorder, double-booking prevention, chat, owner dashboard).
 
 ## Deploy to Cloudflare
 
@@ -186,7 +186,7 @@ Set `MAIL_PROVIDER = "none"` to disable email (messages are only logged).
 * Passwords: PBKDF2-SHA256 via WebCrypto (100,000 iterations, the Workers maximum), random 16-byte salt, constant-time compare, dummy hash on unknown email to blunt timing/enumeration.
 * Sessions: random 256-bit token in an `HttpOnly; Secure; SameSite=Lax` cookie (`__Host-` prefix on HTTPS); only the SHA-256 is stored in D1; 30-day expiry; password change signs out other devices.
 * CSRF: JSON-only mutations, same-origin check (`Origin`/`Sec-Fetch-Site`), and a double-submit token (`__Host-csrf` cookie + `X-CSRF-Token` header).
-* Rate limiting: D1-backed fixed windows per IP and per account (login, signup, bookings, orders, chat, swaps, general writes). For heavier protection add a Cloudflare WAF rate-limit rule on `/api/auth/*` (the free plan includes one rule).
+* Rate limiting: D1-backed fixed windows per IP and per account (login, signup, bookings, orders, chat, general writes). For heavier protection add a Cloudflare WAF rate-limit rule on `/api/auth/*` (the free plan includes one rule).
 * Validation on every input, parameterized SQL only, output rendered with `textContent` (no HTML injection), strict CSP and security headers in `web/public/_headers`, ownership checks on every user-scoped query.
 
 ## Assumptions (change freely)
@@ -195,7 +195,6 @@ Set `MAIL_PROVIDER = "none"` to disable email (messages are only logged).
 * Orders are requests: no online payment. The owner confirms, and payment is collected at pickup/delivery (Stripe could be added as a new `routes/payments.js` module).
 * Conversations are 30-minute slots on configurable weekdays; catering reserves a whole day (one event per day) with 3 days' notice. Double booking is blocked by a unique index in the database.
 * One review per customer (editable). New reviews publish immediately; the owner can delete reviews via `DELETE /api/admin/reviews/:id` (no UI yet).
-* Swap board has no photos (image storage such as R2 is a later add-on) and shares contact details only after the listing owner accepts an offer.
 * Semantic search downloads a ~23 MB model from huggingface.co (and the ONNX runtime from jsDelivr) the first time someone focuses the search box, then caches it in the browser. Until then, and if loading fails or is blocked, keyword search with synonyms/typo tolerance is used. To self-host the model, put it under `web/public/models/` and set `env.localModelPath` in `web/src/search/semantic.js`.
 * Email address verification and "forgot password" are not implemented yet (password reset by email is a natural next module using the mailer).
 * Times use `SITE_TIMEZONE`.

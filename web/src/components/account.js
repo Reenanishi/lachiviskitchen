@@ -11,7 +11,7 @@ import { t, tn, itemName, itemDesc } from '../lib/i18n.js';
 import { priceLabel } from '../lib/format.js';
 import { field, pill, showFormError, withBusy } from './ui.js';
 
-const TABS = [['orders', 'Orders'], ['bookings', 'Bookings'], ['swaps', 'My swaps'], ['favorites', 'Favorites'], ['profile', 'Profile']];
+const TABS = [['orders', 'Orders'], ['bookings', 'Bookings'], ['favorites', 'Favorites'], ['profile', 'Profile']];
 
 export function accountView(container, [tab = 'orders']) {
   const root = h('div', { class: 'container section' });
@@ -26,7 +26,7 @@ export function accountView(container, [tab = 'orders']) {
       h('div', { class: 'tabs', role: 'tablist' }, ...TABS.map(([key, label]) =>
         h('button', { class: 'tab', role: 'tab', 'aria-selected': String(key === tab), type: 'button', onclick: () => navigate(`/account/${key}`) }, t(label)))),
       content);
-    const render = { orders: ordersTab, bookings: bookingsTab, swaps: swapsTab, favorites: favoritesTab, profile: profileTab }[tab] ?? ordersTab;
+    const render = { orders: ordersTab, bookings: bookingsTab, favorites: favoritesTab, profile: profileTab }[tab] ?? ordersTab;
     unsub = render(content) || unsub;
   })();
   return () => unsub();
@@ -93,38 +93,6 @@ function bookingsTab(el) {
           ['pending', 'confirmed'].includes(b.status) ? h('button', { class: 'btn btn-danger btn-sm', type: 'button', onclick: async () => { try { await post(`/bookings/${b.id}/cancel`); toast(t('Booking cancelled.')); load(); } catch (err) { toast(err.message, 'error'); } } }, t('Cancel')) : null,
           h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => { sessionStorage.setItem('rebook', JSON.stringify({ type: b.type, guests: b.guests, notes: b.notes })); navigate('/book'); } }, icon('repeat', { size: 16 }), t('Book again')))))) : h('div', { class: 'empty card' }, t('No bookings yet.')),
       h('p', {}, h('a', { class: 'btn', href: '#/book' }, t('Book a time'))));
-    } catch (err) { el.replaceChildren(h('p', { class: 'form-error' }, err.message)); }
-  };
-  load();
-}
-
-function swapsTab(el) {
-  loading(el);
-  const act = async (path, msg) => { try { await post(path); toast(msg, 'success'); load(); } catch (err) { toast(err.message, 'error'); } };
-  const contact = (c) => c && h('div', { class: 'wants card panel' }, h('strong', {}, t('Contact {name}: ', { name: c.name })), c.email, c.phone ? ` · ${c.phone}` : '');
-  const load = async () => {
-    try {
-      const [{ swaps }, { offers }] = await Promise.all([get('/swaps/mine'), get('/swaps/offers/mine')]);
-      el.replaceChildren(
-        h('h3', {}, t('My listings')),
-        swaps.length ? h('div', { class: 'list' }, ...swaps.map((s) => h('article', { class: 'card entry' },
-          h('div', { class: 'entry-head' }, h('strong', {}, s.title), pill(s.status)),
-          ...s.offers.map((o) => h('div', { class: 'stack' },
-            h('div', { class: 'entry-head' }, h('span', {}, t('{from} offers: ', { from: o.from }), h('strong', {}, o.offered), o.message ? ` ("${o.message}")` : ''), pill(o.status)),
-            o.status === 'pending' && s.status === 'open' ? h('div', { class: 'entry-actions' },
-              h('button', { class: 'btn btn-accent btn-sm', type: 'button', onclick: () => act(`/swaps/offers/${o.id}/accept`, t('Offer accepted. Contact details are shared.')) }, t('Accept')),
-              h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => act(`/swaps/offers/${o.id}/decline`, t('Offer declined.')) }, t('Decline'))) : null,
-            contact(o.contact))),
-          s.status !== 'closed' ? h('div', { class: 'entry-actions' }, h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => act(`/swaps/${s.id}/close`, t('Listing closed.')) }, t('Close listing'))) : null)))
-          : h('div', { class: 'empty card' }, t('You have not listed anything yet.')),
-        h('h3', { class: 'section' }, t('Offers I made')),
-        offers.length ? h('div', { class: 'list' }, ...offers.map((o) => h('article', { class: 'card entry' },
-          h('div', { class: 'entry-head' }, h('strong', {}, `${o.offered} → ${o.title}`), pill(o.status)),
-          h('div', { class: 'muted small' }, t('Listing by {name}', { name: o.owner })),
-          contact(o.contact),
-          o.status === 'pending' ? h('div', { class: 'entry-actions' }, h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => act(`/swaps/offers/${o.id}/withdraw`, t('Offer withdrawn.')) }, t('Withdraw'))) : null)))
-          : h('div', { class: 'empty card' }, t('No offers yet. Browse the Swap board!')),
-        h('p', {}, h('a', { class: 'btn', href: '#/swap' }, t('Go to swap board'))));
     } catch (err) { el.replaceChildren(h('p', { class: 'form-error' }, err.message)); }
   };
   load();

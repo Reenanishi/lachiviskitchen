@@ -151,22 +151,6 @@ test('API flow', { skip }, async (t) => {
     assert.equal(list.reviews.find((r) => r.body === 'Edited review text').name, 'Alice S.');
   });
 
-  await t.test('swaps flow', async () => {
-    const created = await alice.req('POST', '/api/swaps', { title: 'Sourdough starter', wanted: 'Pickled veg', category: 'baked goods' });
-    assert.equal(created.status, 201);
-    const id = created.data.id;
-    assert.equal((await alice.req('POST', `/api/swaps/${id}/offers`, { offered: 'x' + 'y' })).status, 403);
-    const offer = await bob.req('POST', `/api/swaps/${id}/offers`, { offered: 'Jar of kimchi', message: 'Fresh batch' });
-    assert.equal(offer.status, 201);
-    assert.equal((await bob.req('POST', `/api/swaps/${id}/offers`, { offered: 'Another' })).status, 409);
-    assert.equal((await bob.req('POST', `/api/swaps/offers/${offer.data.id}/accept`, {})).status, 404);
-    const mine = (await alice.req('GET', '/api/swaps/mine')).data.swaps.find((s) => s.id === id);
-    assert.equal(mine.offers[0].contact, null);
-    assert.equal((await alice.req('POST', `/api/swaps/offers/${offer.data.id}/accept`, {})).status, 200);
-    const after = (await bob.req('GET', '/api/swaps/offers/mine')).data.offers[0];
-    assert.equal(after.status, 'accepted');
-    assert.match(after.contact.email, /alice/);
-  });
 
   await t.test('chat + owner permissions', async () => {
     assert.equal((await alice.req('POST', '/api/chat', { body: 'Hi! Is the flan nut free?' })).status, 201);

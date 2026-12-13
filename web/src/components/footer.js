@@ -14,6 +14,6 @@ export function renderFooter() {
           h('a', { href: whatsappLink(phone, t('Hi {site}!', { site: config.siteName })), target: '_blank', rel: 'noopener noreferrer' }, 'WhatsApp'), ' · ',
           h('a', { href: smsLink(phone, t('Hi {site}!', { site: config.siteName })) }, t('Text')), ' · ',
           h('a', { href: `tel:+${phone}` }, t('Call')))) : null,
-      h('div', {}, h('strong', {}, t('Explore')), h('p', { class: 'small' }, h('a', { href: '#/book' }, t('Book')), ' · ', h('a', { href: '#/swap' }, t('Swap board')), ' · ', h('a', { href: '#/account' }, t('My orders')))),
+      h('div', {}, h('strong', {}, t('Explore')), h('p', { class: 'small' }, h('a', { href: '#/book' }, t('Book')), ' · ', h('a', { href: '#/account' }, t('My orders')))),
       h('p', { class: 'small' }, t('© {year} {site}', { year: new Date().getFullYear(), site: config.siteName }))));
 }
