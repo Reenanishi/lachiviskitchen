@@ -5,7 +5,7 @@ const num = (v, fallback) => (Number.isFinite(Number(v)) && v !== undefined && v
 
 export function getConfig(env) {
   return {
-    siteName: env.SITE_NAME || "La Chivi's Kitchen",
+    siteName: env.SITE_NAME || "La Chivis's Kitchen",
     timezone: env.SITE_TIMEZONE || 'America/Los_Angeles',
     ownerPhone: String(env.OWNER_PHONE || '').replace(/\D/g, ''),
     slots: list(env.CONVERSATION_SLOTS, ['10:00', '11:00', '13:00', '14:00', '15:00', '16:00']),

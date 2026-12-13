@@ -69,3 +69,16 @@ export function dateStr(value, field = 'date') {
 export function idParam(value, field = 'id') {
   return int(value, field, { min: 1, max: 2 ** 31 });
 }
+
+/** Menu photo: an https:// URL or a site-relative path like /photos/x.jpg. Empty clears it (returns null). */
+export function imageUrl(value, field = 'imageUrl') {
+  if (value === null || value === undefined) return null;
+  const s = str(value, field, { max: 500, required: false });
+  if (!s) return null;
+  if (/[\s"'<>\\`]/.test(s)) fail(field, 'contains characters that are not allowed');
+  if (s.startsWith('/') && !s.startsWith('//')) return s;
+  let url;
+  try { url = new URL(s); } catch { fail(field, 'enter a full https:// link or a path starting with /'); }
+  if (url.protocol !== 'https:') fail(field, 'link must start with https://');
+  return s;
+}

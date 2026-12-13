@@ -98,9 +98,11 @@ export function register(r) {
     const body = await ctx.body();
     const available = body.available === undefined ? null : body.available ? 1 : 0;
     const price = body.priceCents === undefined ? null : v.int(body.priceCents, 'priceCents', { min: 0, max: 1_000_000 });
+    const setImage = body.imageUrl === undefined ? 0 : 1;
+    const image = setImage ? v.imageUrl(body.imageUrl) : null;
     const res = await ctx.db
-      .prepare('UPDATE menu_items SET available = COALESCE(?, available), price_cents = COALESCE(?, price_cents) WHERE id = ?')
-      .bind(available, price, id)
+      .prepare('UPDATE menu_items SET available = COALESCE(?, available), price_cents = COALESCE(?, price_cents), image_url = CASE WHEN ? = 1 THEN ? ELSE image_url END WHERE id = ?')
+      .bind(available, price, setImage, image, id)
       .run();
     if (!res.meta.changes) throw new HttpError(404, 'Menu item not found');
     return { ok: true };

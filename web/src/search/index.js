@@ -1,6 +1,7 @@
 // Hybrid search: keyword matching is always available; semantic scores are blended in once the model is ready.
 import { buildKeywordIndex, keywordSearch } from './keyword.js';
 import * as semantic from './semantic.js';
+import { englishFor } from './lexicon.js';
 
 const SEMANTIC_MIN = 0.3; // cosine similarity below this is treated as unrelated
 const RELATIVE_CUTOFF = 0.8; // keep semantic hits within this fraction of the best score
@@ -45,7 +46,7 @@ export function createSearch(items, onStatus = () => {}) {
 
     let qv = queryCache.get(q);
     if (!qv) {
-      [qv] = await semantic.embed(extractor, [q]);
+      [qv] = await semantic.embed(extractor, [`${q} ${englishFor(q)}`.trim()]);
       queryCache.set(q, qv);
     }
     const sims = items.map((item, i) => ({ id: item.id, sim: semantic.cosine(qv, vectors[i]) }));

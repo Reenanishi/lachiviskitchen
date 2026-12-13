@@ -1,5 +1,7 @@
 // Offline keyword search with light stemming, synonyms and typo tolerance. Used instantly and as the fallback
 // whenever the embedding model is unavailable (offline, blocked, still downloading, unsupported browser).
+// Works in Spanish and English: items carry both languages and the lexicon links the two vocabularies.
+import { GROUPS, SPANISH_STOP } from './lexicon.js';
 
 const SYNONYMS = {
   veggie: ['vegetarian', 'vegan'],
@@ -34,9 +36,19 @@ export function stem(word) {
   return word;
 }
 
-const STOP = new Set(['the', 'and', 'for', 'with', 'something', 'some', 'any', 'want', 'need', 'looking', 'day', 'can', 'you', 'get', 'have', 'has', 'are', 'that', 'this', 'what', 'like', 'give', 'show', 'food', 'dish', 'dishes', 'item', 'items']);
+const STOP = new Set([...SPANISH_STOP, 'the', 'and', 'for', 'with', 'something', 'some', 'any', 'want', 'need', 'looking', 'day', 'can', 'you', 'get', 'have', 'has', 'are', 'that', 'this', 'what', 'like', 'give', 'show', 'food', 'dish', 'dishes', 'item', 'items']);
 
 export const tokenize = (text) => strip(text).split(/[^a-z0-9]+/).filter((t) => t.length > 1 && !STOP.has(t)).map(stem);
+
+for (const g of GROUPS) {
+  const words = [...g.es, ...g.en].map((w) => strip(w)).filter((w) => !w.includes(' '));
+  for (const w of words) {
+    const key = stem(w);
+    const set = new Set(SYNONYMS[key] ?? []);
+    for (const o of words) if (stem(o) !== key) set.add(o);
+    SYNONYMS[key] = [...set];
+  }
+}
 
 function editDistanceAtMost1(a, b) {
   if (Math.abs(a.length - b.length) > 1) return false;
@@ -57,13 +69,15 @@ function matchToken(q, tokens) {
   return best;
 }
 
+const join = (item, key) => [item[key], item[`${key}Es`], item[`${key}En`]].filter(Boolean).join(' ');
+
 export function buildKeywordIndex(items) {
   return items.map((item) => ({
     id: item.id,
-    name: tokenize(item.name),
-    tags: tokenize(item.tags.replace(/,/g, ' ')),
-    category: tokenize(item.category),
-    description: tokenize(item.description),
+    name: tokenize(join(item, 'name')),
+    tags: tokenize((item.tags ?? '').replace(/,/g, ' ')),
+    category: tokenize(join(item, 'category')),
+    description: tokenize(join(item, 'description')),
   }));
 }
 

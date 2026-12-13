@@ -83,7 +83,13 @@ test('API flow', { skip }, async (t) => {
 
   await t.test('menu + auth required', async () => {
     const menu = await alice.req('GET', '/api/menu');
-    assert.ok(menu.data.items.length >= 10);
+    assert.ok(menu.data.items.length >= 70);
+    for (const it of menu.data.items) {
+      assert.ok(it.nameEs && it.nameEn && it.descriptionEs && it.descriptionEn && it.categoryEs && it.categoryEn, `bilingual fields on ${it.slug}`);
+    }
+    const priced = menu.data.items.filter((i) => i.priceCents > 0);
+    assert.equal(priced.length, 8, 'only the per-pound seafood items have prices');
+    assert.ok(menu.data.items.some((i) => i.nameEs === 'Camarones al Mojo de Ajo' || /camaron/i.test(i.nameEs)));
     assert.equal((await new Client().init().then((c) => c.req('GET', '/api/orders'))).status, 401);
   });
 
@@ -185,10 +191,23 @@ test('API flow', { skip }, async (t) => {
     const orderId = (await owner.req('GET', '/api/admin/orders')).data.orders[0].id;
     assert.equal((await owner.req('POST', `/api/admin/orders/${orderId}/status`, { status: 'confirmed' })).status, 200);
     assert.equal((await owner.req('POST', `/api/admin/orders/${orderId}/status`, { status: 'bogus' })).status, 422);
-    assert.equal((await owner.req('PUT', '/api/admin/menu/1', { available: false })).status, 200);
+    const first = (await owner.req('GET', '/api/menu')).data.items[0];
+    assert.equal((await owner.req('PUT', `/api/admin/menu/${first.id}`, { available: false })).status, 200);
     const menu = (await owner.req('GET', '/api/menu')).data.items;
     assert.equal(menu[0].available, false);
-    assert.equal((await owner.req('POST', '/api/orders', { items: [{ menuItemId: 1, quantity: 1 }] })).status, 422);
+    assert.equal((await owner.req('POST', '/api/orders', { items: [{ menuItemId: first.id, quantity: 1 }] })).status, 422);
+    assert.equal((await owner.req('PUT', `/api/admin/menu/${first.id}`, { available: true })).status, 200);
+
+    assert.equal(menu[0].imageUrl, `/food/${first.slug}.webp`, 'seeded with a default dish picture');
+    assert.equal((await owner.req('PUT', `/api/admin/menu/${first.id}`, { imageUrl: '/photos/birria.jpg' })).status, 200);
+    assert.equal((await owner.req('GET', '/api/menu')).data.items[0].imageUrl, '/photos/birria.jpg');
+    assert.equal((await owner.req('PUT', `/api/admin/menu/${first.id}`, { imageUrl: 'javascript:alert(1)' })).status, 422);
+    assert.equal((await owner.req('PUT', `/api/admin/menu/${first.id}`, { imageUrl: '//evil.example/x.png' })).status, 422);
+    assert.equal((await owner.req('PUT', `/api/admin/menu/${first.id}`, { imageUrl: 'https://cdn.example.com/a b.png' })).status, 422);
+    assert.equal((await owner.req('PUT', `/api/admin/menu/${first.id}`, { price_cents: 1 })).status, 200);
+    assert.equal((await owner.req('GET', '/api/menu')).data.items[0].imageUrl, '/photos/birria.jpg', 'unrelated update keeps the photo');
+    assert.equal((await owner.req('PUT', `/api/admin/menu/${first.id}`, { imageUrl: '' })).status, 200);
+    assert.equal((await owner.req('GET', '/api/menu')).data.items[0].imageUrl, null);
   });
 
   await t.test('rejects non-JSON and oversize bodies', async () => {

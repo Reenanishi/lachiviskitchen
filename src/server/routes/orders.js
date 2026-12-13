@@ -48,11 +48,11 @@ export function register(r) {
   r.get('/orders/usuals', async ({ db, user }) => {
     const { results } = await db
       .prepare(
-        `SELECT m.id, m.slug, m.name, m.emoji, m.price_cents AS priceCents, m.unit, m.available, SUM(oi.quantity) AS timesOrdered
+        `SELECT m.id, m.slug, m.name_es AS nameEs, m.name_en AS nameEn, m.emoji, m.price_cents AS priceCents, m.unit, m.available, SUM(oi.quantity) AS timesOrdered
            FROM order_items oi
            JOIN orders o ON o.id = oi.order_id AND o.user_id = ? AND o.status != 'cancelled'
            JOIN menu_items m ON m.id = oi.menu_item_id
-          GROUP BY m.id ORDER BY timesOrdered DESC, m.name LIMIT 6`,
+          GROUP BY m.id ORDER BY timesOrdered DESC, m.name_es LIMIT 6`,
       )
       .bind(user.id)
       .all();
@@ -67,7 +67,7 @@ export function register(r) {
     const { results } = await db
       .prepare(
         `SELECT oi.menu_item_id AS menuItemId, oi.name AS pastName, oi.price_cents AS pastPriceCents, oi.quantity,
-                m.name, m.price_cents AS priceCents, m.available, m.emoji, m.unit
+                m.name_es AS nameEs, m.name_en AS nameEn, m.price_cents AS priceCents, m.available, m.emoji, m.unit
            FROM order_items oi LEFT JOIN menu_items m ON m.id = oi.menu_item_id WHERE oi.order_id = ?`,
       )
       .bind(id)
@@ -75,9 +75,9 @@ export function register(r) {
     const cart = [];
     const unavailable = [];
     for (const row of results) {
-      if (row.name && row.available) {
+      if (row.nameEs && row.available) {
         cart.push({
-          menuItemId: row.menuItemId, name: row.name, priceCents: row.priceCents, quantity: row.quantity,
+          menuItemId: row.menuItemId, name: row.nameEs, nameEs: row.nameEs, nameEn: row.nameEn, priceCents: row.priceCents, quantity: row.quantity,
           emoji: row.emoji, unit: row.unit, priceChanged: row.priceCents !== row.pastPriceCents,
         });
       } else unavailable.push(row.pastName);
@@ -99,7 +99,7 @@ export function register(r) {
     }
     const reorderOf = body.reorderOf ? v.idParam(body.reorderOf, 'reorderOf') : null;
 
-    const { results: menu } = await db.prepare('SELECT id, name, price_cents, available FROM menu_items').all();
+    const { results: menu } = await db.prepare('SELECT id, name_es AS name, price_cents, available FROM menu_items').all();
     const lines = priceCart(body.items, new Map(menu.map((m) => [m.id, m])));
     const total = lines.reduce((s, l) => s + l.price_cents * l.quantity, 0);
 

@@ -14,7 +14,7 @@ async function sendGmail(env, msg) {
     user: env.GMAIL_USER,
     pass: env.GMAIL_APP_PASSWORD,
     from: env.GMAIL_USER,
-    fromName: env.MAIL_FROM_NAME || env.SITE_NAME || 'Kitchen',
+    fromName: env.MAIL_FROM_NAME || env.SITE_NAME || "La Chivis's Kitchen",
     ...msg,
   });
 }
@@ -25,7 +25,7 @@ async function sendResend(env, msg) {
     method: 'POST',
     headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      from: `${env.MAIL_FROM_NAME || 'Kitchen'} <${env.MAIL_FROM}>`,
+      from: `${env.MAIL_FROM_NAME || "La Chivis's Kitchen"} <${env.MAIL_FROM}>`,
       to: [msg.to],
       reply_to: msg.replyTo,
       subject: msg.subject,
@@ -42,7 +42,7 @@ async function sendMailChannels(env, msg) {
     headers: { 'X-Api-Key': env.MAILCHANNELS_API_KEY, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       personalizations: [{ to: [{ email: msg.to }] }],
-      from: { email: env.MAIL_FROM, name: env.MAIL_FROM_NAME || 'Kitchen' },
+      from: { email: env.MAIL_FROM, name: env.MAIL_FROM_NAME || "La Chivis's Kitchen" },
       reply_to: msg.replyTo ? { email: msg.replyTo } : undefined,
       subject: msg.subject,
       content: [{ type: 'text/plain', value: msg.text }],

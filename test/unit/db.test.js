@@ -36,3 +36,24 @@ test('batch is atomic and foreign keys are enforced like D1', async () => {
 test('resolveDb rejects a missing binding', () => {
   assert.throws(() => resolveDb({}), /not configured/);
 });
+
+test('db/*.sql console fallback files are in sync with migrations/', async () => {
+  const { build } = await import('../../scripts/build-d1-schema.js');
+  const { readFileSync } = await import('node:fs');
+  const { schema, mark } = build();
+  assert.equal(readFileSync('db/d1-schema.sql', 'utf8'), schema, 'run npm run db:build-schema');
+  assert.equal(readFileSync('db/d1-mark-migrated.sql', 'utf8'), mark, 'run npm run db:build-schema');
+});
+
+test('every menu item has its default dish picture file', async () => {
+  const { DatabaseSync } = await import('node:sqlite');
+  const { readFileSync, readdirSync, existsSync } = await import('node:fs');
+  const db = new DatabaseSync(':memory:');
+  for (const f of readdirSync('migrations').filter((n) => n.endsWith('.sql')).sort()) db.exec(readFileSync(`migrations/${f}`, 'utf8'));
+  const rows = db.prepare('SELECT slug, image_url FROM menu_items').all();
+  assert.ok(rows.length >= 70);
+  for (const r of rows) {
+    assert.equal(r.image_url, `/food/${r.slug}.webp`);
+    assert.ok(existsSync(`web/public${r.image_url}`), `missing ${r.image_url}`);
+  }
+});

@@ -1,4 +1,4 @@
--- La Chivi's Kitchen: core schema (Cloudflare D1 / SQLite)
+-- La Chivis's Kitchen: core schema (Cloudflare D1 / SQLite)
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE users (
