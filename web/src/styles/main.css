@@ -246,10 +246,11 @@ footer.site-footer { border-top: 1px solid var(--line); margin-top: 3rem; paddin
 .lang-toggle button:not([aria-pressed='true']):hover { background: var(--accent-soft); color: var(--ink); }
 
 /* ---------- Menu cards ---------- */
-.item { position: relative; cursor: pointer; transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.3, 1), box-shadow 0.2s; -webkit-tap-highlight-color: transparent; }
+.item { position: relative; cursor: pointer; transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.3, 1), box-shadow 0.2s; -webkit-tap-highlight-color: transparent; content-visibility: auto; contain-intrinsic-size: auto 360px; }
 .item:active { transform: scale(0.985); }
-.item-art-wrap { position: relative; overflow: hidden; }
+.item-art-wrap { position: relative; overflow: hidden; background: inherit; }
 .item-art { transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.3, 1); }
+.item-art img { background: transparent; }
 .item:hover .item-art { transform: scale(1.06); }
 .item-emoji { font-size: 4rem; line-height: 1; filter: drop-shadow(0 6px 8px rgba(60, 30, 10, 0.18)); transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1); }
 .item:hover .item-emoji { transform: scale(1.12) rotate(-6deg); }
