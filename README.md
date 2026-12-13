@@ -1,4 +1,4 @@
-# La Chivi's Kitchen
+# La Chivis's Kitchen
 
 Website for a homemade kitchen (**lachiviskitchen.com**): menu with in-browser semantic search, reviews, orders with one-tap reorder, conversation and catering bookings, a swap board, chat, and WhatsApp/SMS/call shortcuts. Built to run on Cloudflare's free tier.
 
@@ -163,7 +163,7 @@ Set `MAIL_PROVIDER = "none"` to disable email (messages are only logged).
 
 ## Assumptions (change freely)
 
-* Brand name "La Chivi's Kitchen"; the starter menu, prices and review text are placeholders. `seeds/dev-sample.sql` sample reviews are for local preview only; do not load them in production.
+* Brand name "La Chivis's Kitchen"; the starter menu, prices and review text are placeholders. `seeds/dev-sample.sql` sample reviews are for local preview only; do not load them in production.
 * Orders are requests: no online payment. The owner confirms, and payment is collected at pickup/delivery (Stripe could be added as a new `routes/payments.js` module).
 * Conversations are 30-minute slots on configurable weekdays; catering reserves a whole day (one event per day) with 3 days' notice. Double booking is blocked by a unique index in the database.
 * One review per customer (editable). New reviews publish immediately; the owner can delete reviews via `DELETE /api/admin/reviews/:id` (no UI yet).

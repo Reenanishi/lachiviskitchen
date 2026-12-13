@@ -12,7 +12,7 @@ run_worker_first = ["/api/*"]
 
 # Non-secret settings. Secrets (SMTP password etc.) go in `wrangler secret put` / the dashboard.
 [vars]
-SITE_NAME = "La Chivi's Kitchen"
+SITE_NAME = "La Chivis's Kitchen"
 SITE_TIMEZONE = "America/Los_Angeles"
 # Owner phone in international format, digits only (no +): used for WhatsApp / SMS deep links.
 OWNER_PHONE = "15555550123"
@@ -29,7 +29,7 @@ BOOKING_MAX_AHEAD_DAYS = "120"
 MAIL_PROVIDER = "gmail-smtp"
 # Gmail address that authenticates SMTP (secret value of the password is GMAIL_APP_PASSWORD).
 GMAIL_USER = "owner@example.com"
-MAIL_FROM_NAME = "La Chivi's Kitchen"
+MAIL_FROM_NAME = "La Chivis's Kitchen"
 
 [[d1_databases]]
 binding = "DB"

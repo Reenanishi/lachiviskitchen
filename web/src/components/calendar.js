@@ -1,5 +1,6 @@
 import { h } from '../lib/dom.js';
 import { isoDate } from '../lib/format.js';
+import { t, locale } from '../lib/i18n.js';
 
 /**
  * Month calendar. opts: { isDisabled(dateStr), isTaken(dateStr), onSelect(dateStr), min, max }
@@ -23,7 +24,7 @@ export function calendar({ isDisabled, isTaken = () => false, onSelect, min, max
       const disabled = outOfRange || taken || isDisabled(ds);
       cells.push(h('button', {
         class: `cal-day${taken ? ' taken' : ''}`, type: 'button', disabled, 'aria-pressed': String(ds === selected),
-        'aria-label': `${ds}${taken ? ' (booked)' : ''}`,
+        'aria-label': taken ? t('{date} (booked)', { date: ds }) : ds,
         onclick: () => { selected = ds; render(); onSelect(ds); },
       }, String(d)));
     }
@@ -31,11 +32,11 @@ export function calendar({ isDisabled, isTaken = () => false, onSelect, min, max
     const nextDisabled = max && isoDate(new Date(view.getFullYear(), view.getMonth() + 1, 1)) > max;
     el.replaceChildren(
       h('div', { class: 'cal-head' },
-        h('button', { class: 'btn btn-ghost btn-sm', type: 'button', 'aria-label': 'Previous month', disabled: prevDisabled, onclick: () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); render(); } }, '‹'),
-        h('span', {}, view.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })),
-        h('button', { class: 'btn btn-ghost btn-sm', type: 'button', 'aria-label': 'Next month', disabled: nextDisabled, onclick: () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); render(); } }, '›')),
+        h('button', { class: 'btn btn-ghost btn-sm', type: 'button', 'aria-label': t('Previous month'), disabled: prevDisabled, onclick: () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); render(); } }, '‹'),
+        h('span', {}, view.toLocaleDateString(locale(), { month: 'long', year: 'numeric' })),
+        h('button', { class: 'btn btn-ghost btn-sm', type: 'button', 'aria-label': t('Next month'), disabled: nextDisabled, onclick: () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); render(); } }, '›')),
       h('div', { class: 'cal-grid' },
-        ...['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d) => h('span', { class: 'cal-dow', 'aria-hidden': 'true' }, d)),
+        ...(locale().startsWith('es') ? ['D', 'L', 'M', 'M', 'J', 'V', 'S'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S']).map((d) => h('span', { class: 'cal-dow', 'aria-hidden': 'true' }, d)),
         ...cells));
   }
   render();

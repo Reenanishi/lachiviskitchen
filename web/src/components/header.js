@@ -44,7 +44,7 @@ export function renderTopbar() {
 
   return h('div', { class: 'topbar' },
     h('div', { class: 'container topbar-inner' },
-      h('a', { class: 'brand', href: '#/', 'aria-label': `${config.siteName} home` }, h('img', { src: '/logo.svg', alt: '', width: 40, height: 40 }), h('span', {}, config.siteName)),
+      h('a', { class: 'brand', href: '#/', 'aria-label': `${config.siteName} home` }, h('img', { src: '/logo-sm.webp', alt: '', width: 44, height: 48 }), h('span', {}, config.siteName)),
       nav,
       h('div', { class: 'topbar-actions' }, cartBtn, accountSlot, toggle)));
 }
@@ -62,9 +62,9 @@ export function renderHero() {
     h('div', { class: 'container hero' },
       h('div', {},
         h('h1', {}, 'Homemade food, ', h('em', {}, 'made with love'), ' in our kitchen.'),
-        h('p', { class: 'lead' }, `${config.siteName} cooks small-batch meals, bakes, and caters for gatherings. Order for pickup, book a chat or a catering day, and swap with neighbors.`),
+        h('p', { class: 'lead' }, `${config.siteName} cooks home-style Mexican food by the plate, the tray and the pound, and caters for gatherings. Order for pickup, book a chat or a catering day, and swap with neighbors.`),
         h('div', { class: 'hero-actions' },
           h('a', { class: 'btn', href: '#menu', onclick: (e) => { e.preventDefault(); document.getElementById('menu')?.scrollIntoView({ behavior: 'smooth' }); } }, 'See the menu'),
           h('a', { class: 'btn btn-ghost', href: '#/book' }, icon('calendar', { size: 18 }), 'Book catering'))),
-      h('div', { class: 'hero-art', 'aria-hidden': 'true' }, ...['🥟', '🍗', '🍝', '🍮', '🥣', '🍋'].map((e) => h('span', {}, e)))));
+      h('div', { class: 'hero-art' }, h('img', { src: '/logo.webp', alt: `${config.siteName} logo`, width: 480, height: 521, fetchpriority: 'high' }))));
 }

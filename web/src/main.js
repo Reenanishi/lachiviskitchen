@@ -18,7 +18,7 @@ async function boot() {
   try {
     const [config, menu] = await Promise.all([get('/config'), get('/menu')]);
     setState({ config, menu: menu.items });
-    document.title = `${config.siteName} | Homemade food, catering & swaps`;
+    document.title = `${config.siteName} | Homemade Mexican food, catering & swaps`;
     await refreshUserData();
   } catch (err) {
     app.append(h('p', { class: 'container section' }, 'Sorry, the site could not load. Please refresh in a moment.'));

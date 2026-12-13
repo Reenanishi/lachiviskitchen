@@ -7,7 +7,7 @@ import { SqliteDatabase, migrate } from '../../src/server/db/sqlite-node.js';
 const migrationsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../migrations');
 
 export const baseEnv = {
-  SITE_NAME: "La Chivi's Kitchen",
+  SITE_NAME: "La Chivis's Kitchen",
   SITE_TIMEZONE: 'America/Los_Angeles',
   OWNER_PHONE: '15555550123',
   OWNER_EMAIL: 'owner@example.com',

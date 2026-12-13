@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "La Chivi's Kitchen - homemade kitchen website on a Cloudflare Worker (static assets + API) + D1",
+  "description": "La Chivis's Kitchen - homemade kitchen website on a Cloudflare Worker (static assets + API) + D1",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

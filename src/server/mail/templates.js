@@ -3,7 +3,7 @@
 import { formatMoney } from '../format.js';
 
 const owner = (env) => env.OWNER_EMAIL;
-const site = (env) => env.SITE_NAME || 'The Kitchen';
+const site = (env) => env.SITE_NAME || "La Chivis's Kitchen";
 
 export function welcome(env, { user }) {
   return [{

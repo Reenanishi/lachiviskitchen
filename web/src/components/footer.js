@@ -7,7 +7,7 @@ export function renderFooter() {
   const phone = config.ownerPhone;
   return h('footer', { class: 'site-footer' },
     h('div', { class: 'container footer-grid' },
-      h('div', {}, h('strong', {}, config.siteName), h('p', { class: 'small' }, 'Homemade with love. Pickup & local delivery. Catering by request.')),
+      h('div', { class: 'footer-brand' }, h('img', { src: '/logo-sm.webp', alt: '', width: 44, height: 48, loading: 'lazy' }), h('div', {}, h('strong', {}, config.siteName), h('p', { class: 'small' }, 'Homemade with love. Pickup & local delivery. Catering by request.'))),
       phone ? h('div', {}, h('strong', {}, 'Message the cook'),
         h('p', { class: 'small' },
           h('a', { href: whatsappLink(phone, `Hi ${config.siteName}!`), target: '_blank', rel: 'noopener noreferrer' }, 'WhatsApp'), ' · ',

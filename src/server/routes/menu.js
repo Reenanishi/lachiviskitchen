@@ -1,11 +1,12 @@
 import * as v from '../validate.js';
 import { HttpError } from '../http.js';
 
-const COLUMNS = 'id, slug, name, description, category, price_cents AS priceCents, unit, tags, emoji, image_url AS imageUrl, available';
+export const MENU_COLUMNS = `id, slug, name_es AS nameEs, name_en AS nameEn, description_es AS descriptionEs, description_en AS descriptionEn,
+  category_es AS categoryEs, category_en AS categoryEn, price_cents AS priceCents, unit, tags, emoji, image_url AS imageUrl, available`;
 
 export function register(r) {
   r.get('/menu', async ({ db }) => {
-    const { results } = await db.prepare(`SELECT ${COLUMNS} FROM menu_items ORDER BY sort_order, name`).all();
+    const { results } = await db.prepare(`SELECT ${MENU_COLUMNS} FROM menu_items ORDER BY sort_order, name_es`).all();
     return { items: results.map((i) => ({ ...i, available: !!i.available })) };
   });
 
