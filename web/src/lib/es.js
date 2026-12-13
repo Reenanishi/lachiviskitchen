@@ -209,6 +209,13 @@ export const ES = {
   'Message (optional)': 'Mensaje (opcional)',
   'Send offer': 'Enviar oferta',
   'Offer sent!': '¡Oferta enviada!',
+  'Baked goods': 'Pan y repostería',
+  'Meals': 'Comidas',
+  'Produce': 'Frutas y verduras',
+  'Pantry': 'Despensa',
+  'Drinks': 'Bebidas',
+  'Kitchenware': 'Utensilios de cocina',
+  'Other': 'Otros',
   'open': 'abierta',
   'closed': 'cerrada',
 

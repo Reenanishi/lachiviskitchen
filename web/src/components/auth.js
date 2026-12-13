@@ -2,6 +2,7 @@ import { h } from '../lib/dom.js';
 import { get, post } from '../lib/api.js';
 import { getState, setState } from '../lib/store.js';
 import { toast } from '../lib/toast.js';
+import { t } from '../lib/i18n.js';
 import { field, openDialog, showFormError, withBusy } from './ui.js';
 
 export async function refreshUserData() {
@@ -28,16 +29,16 @@ export function requireAuth(reason) {
     const render = () => {
       const signup = mode === 'signup';
       const form = h('form', { novalidate: true },
-        h('h2', {}, signup ? 'Create your account' : 'Welcome back'),
+        h('h2', {}, t(signup ? 'Create your account' : 'Welcome back')),
         reason ? h('p', { class: 'muted' }, reason) : null,
-        signup ? field('Your name', h('input', { name: 'name', autocomplete: 'name', required: true, maxLength: 60 })) : null,
-        field('Email', h('input', { name: 'email', type: 'email', autocomplete: 'email', required: true })),
-        signup ? field('Phone (optional)', h('input', { name: 'phone', type: 'tel', autocomplete: 'tel', maxLength: 25 })) : null,
-        field(signup ? 'Password (8+ characters)' : 'Password', h('input', { name: 'password', type: 'password', autocomplete: signup ? 'new-password' : 'current-password', required: true, minLength: 8, maxLength: 128 })),
-        h('button', { class: 'btn btn-block', type: 'submit' }, signup ? 'Sign up' : 'Sign in'),
+        signup ? field(t('Your name'), h('input', { name: 'name', autocomplete: 'name', required: true, maxLength: 60 })) : null,
+        field(t('Email'), h('input', { name: 'email', type: 'email', autocomplete: 'email', required: true })),
+        signup ? field(t('Phone (optional)'), h('input', { name: 'phone', type: 'tel', autocomplete: 'tel', maxLength: 25 })) : null,
+        field(t(signup ? 'Password (8+ characters)' : 'Password'), h('input', { name: 'password', type: 'password', autocomplete: signup ? 'new-password' : 'current-password', required: true, minLength: 8, maxLength: 128 })),
+        h('button', { class: 'btn btn-block', type: 'submit' }, t(signup ? 'Sign up' : 'Sign in')),
         h('p', { class: 'muted small' },
-          signup ? 'Already have an account? ' : 'New here? ',
-          h('a', { href: '#', onclick: (e) => { e.preventDefault(); mode = signup ? 'signin' : 'signup'; render(); } }, signup ? 'Sign in' : 'Create an account')),
+          t(signup ? 'Already have an account? ' : 'New here? '),
+          h('a', { href: '#', onclick: (e) => { e.preventDefault(); mode = signup ? 'signin' : 'signup'; render(); } }, t(signup ? 'Sign in' : 'Create an account'))),
       );
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -49,7 +50,7 @@ export function requireAuth(reason) {
             await refreshUserData();
             done = true;
             dialog.close();
-            toast(signup ? 'Welcome! Your account is ready.' : `Welcome back, ${getState().user.name.split(' ')[0]}!`, 'success');
+            toast(signup ? t('Welcome! Your account is ready.') : t('Welcome back, {name}!', { name: getState().user.name.split(' ')[0] }), 'success');
             resolve(true);
           } catch (err) {
             showFormError(form, err);
@@ -66,6 +67,6 @@ export function requireAuth(reason) {
 export async function signOut() {
   await post('/auth/logout');
   await refreshUserData();
-  toast('Signed out.');
+  toast(t('Signed out.'));
   if (location.hash.startsWith('#/account') || location.hash.startsWith('#/admin')) location.hash = '#/';
 }

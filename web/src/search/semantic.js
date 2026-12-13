@@ -37,4 +37,9 @@ export function cosine(a, b) {
   return s;
 }
 
-export const itemText = (item) => `${item.name}. ${item.category}. ${item.description} Tags: ${item.tags.replace(/,/g, ', ')}`;
+export const itemText = (item) => {
+  const name = [item.nameEn ?? item.name, item.nameEs].filter((v, i, a) => v && a.indexOf(v) === i).join(' / ');
+  const category = item.categoryEn ?? item.category;
+  const description = item.descriptionEn ?? item.description ?? '';
+  return `${name}. ${category}. ${description} Tags: ${(item.tags ?? '').replace(/,/g, ', ')}`;
+};

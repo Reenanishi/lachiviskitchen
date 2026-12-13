@@ -1,7 +1,9 @@
 // Fetch wrapper: JSON in/out, CSRF token handling, typed errors.
+import { t } from './i18n.js';
+
 export class ApiError extends Error {
   constructor(status, message, field) {
-    super(message);
+    super(t(message));
     this.status = status;
     this.field = field;
   }

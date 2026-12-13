@@ -6,6 +6,7 @@ import { toast } from '../lib/toast.js';
 import { navigate } from '../lib/router.js';
 import { calendar } from './calendar.js';
 import { requireAuth } from './auth.js';
+import { t } from '../lib/i18n.js';
 import { field, showFormError, withBusy } from './ui.js';
 
 const addDaysLocal = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return isoDate(d); };
@@ -16,8 +17,8 @@ export function bookingView(container) {
   sessionStorage.removeItem('rebook');
   let taken = [];
   const root = h('div', { class: 'container section' },
-    h('h2', {}, 'Book with us'),
-    h('p', { class: 'muted' }, 'Pick a time to talk through a custom order, or reserve a whole day for catering. Times are in the kitchen\'s local time zone.'));
+    h('h2', {}, t('Book with us')),
+    h('p', { class: 'muted' }, t('Pick a time to talk through a custom order, or reserve a whole day for catering. Times are in the kitchen\'s local time zone.')));
   const cols = h('div', { class: 'two-col' });
   root.append(cols);
   container.append(root);
@@ -29,9 +30,9 @@ export function bookingView(container) {
   function conversationCard() {
     let date = null;
     let slot = null;
-    const slotsEl = h('div', { class: 'slots', role: 'group', 'aria-label': 'Time slots' }, h('span', { class: 'muted small' }, 'Pick a day to see times.'));
+    const slotsEl = h('div', { class: 'slots', role: 'group', 'aria-label': t('Time slots') }, h('span', { class: 'muted small' }, t('Pick a day to see times.')));
     const selection = h('p', { class: 'muted' }, '');
-    const notes = h('textarea', { name: 'notes', maxLength: 500, placeholder: 'What would you like to talk about?' });
+    const notes = h('textarea', { name: 'notes', maxLength: 500, placeholder: t('What would you like to talk about?') });
     if (prefill?.notes) notes.value = prefill.notes;
     const nowLocal = new Date();
     const cal = calendar({
@@ -53,53 +54,53 @@ export function bookingView(container) {
         return h('button', { class: 'slot', type: 'button', disabled: isTaken || past, 'aria-pressed': String(slot === s), onclick: () => { slot = s; renderSlots(); } }, prettyTime(s));
       }));
     }
-    const submit = h('button', { class: 'btn btn-accent btn-block', type: 'submit' }, 'Request this time');
+    const submit = h('button', { class: 'btn btn-accent btn-block', type: 'submit' }, t('Request this time'));
     const form = h('form', { novalidate: true },
-      cal.el, selection, slotsEl, field('Notes (optional)', notes), submit);
+      cal.el, selection, slotsEl, field(t('Notes (optional)'), notes), submit);
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!date || !slot) return showFormError(form, { message: 'Please pick a day and a time.' });
-      if (!(await requireAuth('Sign in to book a conversation.'))) return;
+      if (!date || !slot) return showFormError(form, { message: t('Please pick a day and a time.') });
+      if (!(await requireAuth(t('Sign in to book a conversation.')))) return;
       await withBusy(submit, async () => {
         try {
           await post('/bookings', { type: 'conversation', date, slot, notes: notes.value });
-          toast(`Requested ${prettyDate(date)} at ${prettyTime(slot)}. Check your email.`, 'success');
+          toast(t('Requested {date} at {time}. Check your email.', { date: prettyDate(date), time: prettyTime(slot) }), 'success');
           navigate('/account/bookings');
         } catch (err) { showFormError(form, err); await load(); cal.refresh(); renderSlots(); }
       });
     });
-    return h('section', { class: 'card panel' }, h('h3', {}, icon('chat', { size: 20 }), ' Talk with the cook'), h('p', { class: 'muted small' }, '30-minute call or visit to plan your order.'), form);
+    return h('section', { class: 'card panel' }, h('h3', {}, icon('chat', { size: 20 }), ' ', t('Talk with the cook')), h('p', { class: 'muted small' }, t('30-minute call or visit to plan your order.')), form);
   }
 
   function cateringCard() {
     let date = null;
-    const selection = h('p', { class: 'muted' }, 'Pick a day.');
+    const selection = h('p', { class: 'muted' }, t('Pick a day.'));
     const guests = h('input', { name: 'guests', type: 'number', min: 1, max: 500, value: prefill?.guests ?? 20 });
-    const notes = h('textarea', { name: 'notes', maxLength: 500, placeholder: 'Event type, dietary needs, dishes you like...' });
+    const notes = h('textarea', { name: 'notes', maxLength: 500, placeholder: t('Event type, dietary needs, dishes you like...') });
     if (prefill?.notes) notes.value = prefill.notes;
     const cal = calendar({
       min: addDaysLocal(config.cateringMinLeadDays), max: addDaysLocal(config.bookingMaxAheadDays),
       isDisabled: () => false,
       isTaken: (ds) => taken.some((t) => t.type === 'catering' && t.date === ds),
-      onSelect: (ds) => { date = ds; selection.textContent = `Selected: ${prettyDate(ds)}`; },
+      onSelect: (ds) => { date = ds; selection.textContent = t('Selected: {date}', { date: prettyDate(ds) }); },
     });
-    const submit = h('button', { class: 'btn btn-block', type: 'submit' }, 'Request this day');
+    const submit = h('button', { class: 'btn btn-block', type: 'submit' }, t('Request this day'));
     const form = h('form', { novalidate: true },
-      cal.el, selection, h('div', { class: 'row' }, field('Number of guests', guests)), field('Details', notes), submit);
+      cal.el, selection, h('div', { class: 'row' }, field(t('Number of guests'), guests)), field(t('Details'), notes), submit);
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!date) return showFormError(form, { message: 'Please pick a day for your event.' });
-      if (!(await requireAuth('Sign in to book catering.'))) return;
+      if (!date) return showFormError(form, { message: t('Please pick a day for your event.') });
+      if (!(await requireAuth(t('Sign in to book catering.')))) return;
       await withBusy(submit, async () => {
         try {
           await post('/bookings', { type: 'catering', date, guests: Number(guests.value), notes: notes.value });
-          toast(`Catering requested for ${prettyDate(date)}.`, 'success');
+          toast(t('Catering requested for {date}.', { date: prettyDate(date) }), 'success');
           navigate('/account/bookings');
         } catch (err) { showFormError(form, err); await load(); cal.refresh(); }
       });
     });
-    return h('section', { class: 'card panel' }, h('h3', {}, icon('calendar', { size: 20 }), ' Catering day'),
-      h('p', { class: 'muted small' }, `Reserve a whole day for your event. We need at least ${config.cateringMinLeadDays} days' notice. Crossed-out days are taken.`), form);
+    return h('section', { class: 'card panel' }, h('h3', {}, icon('calendar', { size: 20 }), ' ', t('Catering day')),
+      h('p', { class: 'muted small' }, t('Reserve a whole day for your event. We need at least {n} days\' notice. Crossed-out days are taken.', { n: config.cateringMinLeadDays })), form);
   }
 
   load().then(() => cols.append(conversationCard(), cateringCard()));

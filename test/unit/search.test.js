@@ -25,3 +25,27 @@ test('keyword search: exact, synonyms, typos, prefixes', () => {
   assert.deepEqual(top('xyzzy'), []);
   assert.deepEqual(top('   '), []);
 });
+
+test('bilingual search over the real menu seed', async () => {
+  const { DatabaseSync } = await import('node:sqlite');
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const db = new DatabaseSync(':memory:');
+  for (const f of readdirSync('migrations').filter((n) => n.endsWith('.sql')).sort()) db.exec(readFileSync(`migrations/${f}`, 'utf8'));
+  const menu = db.prepare(`SELECT id, name_es AS nameEs, name_en AS nameEn, description_es AS descriptionEs,
+    description_en AS descriptionEn, category_es AS categoryEs, category_en AS categoryEn, tags FROM menu_items`).all();
+  assert.ok(menu.length >= 70);
+  const idx = buildKeywordIndex(menu);
+  const search = (q) => [...keywordSearch(idx, q)].sort((a, b) => b[1] - a[1]).map(([id]) => menu.find((m) => m.id === id));
+  const topCats = (q, n = 5) => search(q).slice(0, n).map((m) => m.categoryEn);
+
+  assert.ok(search('camarones').length > 0, 'Spanish query finds shrimp');
+  assert.ok(search('shrimp').length > 0, 'English query finds shrimp');
+  assert.ok(topCats('shrimp').every((c) => /Seafood/.test(c)));
+  assert.ok(topCats('camarones').every((c) => /Seafood/.test(c)));
+  assert.ok(search('postre').some((m) => m.categoryEn === 'Desserts'));
+  assert.ok(search('dessert').some((m) => m.categoryEn === 'Desserts'));
+  assert.ok(search('birria').length >= 3);
+  assert.ok(search('pollo').some((m) => m.categoryEn === 'Chicken'));
+  assert.ok(search('chicken').some((m) => m.categoryEn === 'Chicken'));
+  assert.ok(search('frijoles').length > 0 && search('beans').length > 0);
+});
