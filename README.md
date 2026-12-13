@@ -95,7 +95,7 @@ The site deploys as **one Cloudflare Worker** (`wrangler.toml`): the Vite build 
 | Setting | Value |
 |---|---|
 | Git repository | `Reenanishi/lachiviskitchen`, production branch `main` |
-| Project / Worker name | `lachivis-kitchen` (must match `name` in `wrangler.toml`) |
+| Project / Worker name | `lachiviskitchen` (must match `name` in `wrangler.toml`; D1 database stays `lachivis-kitchen`) |
 | Root directory | `/` (leave empty: the repo root, where `package.json` and `wrangler.toml` live) |
 | Build command | `npm run build` |
 | Deploy command | `npx wrangler deploy` (the default) |

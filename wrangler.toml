@@ -1,4 +1,4 @@
-name = "lachivis-kitchen"
+name = "lachiviskitchen"
 compatibility_date = "2025-09-01"
 compatibility_flags = ["nodejs_compat"]
 # Worker (API) + static assets (front-end). `npx wrangler deploy` builds nothing itself: run `npm run build` first.
