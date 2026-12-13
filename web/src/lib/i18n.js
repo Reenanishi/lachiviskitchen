@@ -36,12 +36,12 @@ export function t(text, vars) {
   return out;
 }
 
-/** Singular/plural helper: tn(n, '{n} review', '{n} reviews'). */
+/** Singular/plural helper: tn(n, one, many) with {n} placeholders. */
 export const tn = (n, one, many) => t(n === 1 ? one : many, { n });
 
 // Menu content comes from the database in both languages.
 const pick = (es, en) => (lang === 'es' ? es || en : en || es) || '';
-export const itemName = (i) => pick(i.nameEs, i.nameEn);
+export const itemName = (i) => pick(i.nameEs ?? i.name, i.nameEn ?? i.name);
 export const itemDesc = (i) => pick(i.descriptionEs, i.descriptionEn);
 export const itemCategory = (i) => pick(i.categoryEs, i.categoryEn);
 /** Stable key for a category (Spanish label is the base language). */

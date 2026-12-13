@@ -15,6 +15,7 @@ export const ES = {
   'Language': 'Idioma',
   'Switch language': 'Cambiar idioma',
   'Skip to content': 'Saltar al contenido',
+  'Homemade Mexican food, catering & swaps': 'Comida casera mexicana, banquetes e intercambios',
   'Homemade food, ': 'Comida casera, ',
   'made with love': 'hecha con amor',
   ' in our kitchen.': ' en nuestra cocina.',

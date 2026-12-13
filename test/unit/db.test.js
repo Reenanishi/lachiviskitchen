@@ -36,3 +36,11 @@ test('batch is atomic and foreign keys are enforced like D1', async () => {
 test('resolveDb rejects a missing binding', () => {
   assert.throws(() => resolveDb({}), /not configured/);
 });
+
+test('db/*.sql console fallback files are in sync with migrations/', async () => {
+  const { build } = await import('../../scripts/build-d1-schema.js');
+  const { readFileSync } = await import('node:fs');
+  const { schema, mark } = build();
+  assert.equal(readFileSync('db/d1-schema.sql', 'utf8'), schema, 'run npm run db:build-schema');
+  assert.equal(readFileSync('db/d1-mark-migrated.sql', 'utf8'), mark, 'run npm run db:build-schema');
+});

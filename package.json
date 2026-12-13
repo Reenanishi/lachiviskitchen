@@ -14,6 +14,7 @@
     "deploy": "npm run build && wrangler deploy && npm run db:migrate:remote",
     "deploy:pages": "npm run build && wrangler pages deploy dist --project-name lachivis-kitchen",
     "test": "node --test \"test/unit/*.test.js\" \"test/integration/*.test.js\"",
+    "db:build-schema": "node scripts/build-d1-schema.js",
     "db:migrate:sqlite": "node scripts/migrate-sqlite.js",
     "db:seed:sqlite": "node scripts/migrate-sqlite.js --seed",
     "dev:sqlite": "node scripts/dev-server.js",
