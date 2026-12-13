@@ -9,7 +9,6 @@ import { renderFooter } from './components/footer.js';
 import { contactFab } from './components/contact.js';
 import { homeView } from './components/home.js';
 import { bookingView } from './components/booking.js';
-import { swapView } from './components/swap.js';
 import { accountView } from './components/account.js';
 import { adminView } from './components/admin.js';
 import { t } from './lib/i18n.js';
@@ -29,7 +28,7 @@ async function boot() {
   try {
     const [config, menu] = await Promise.all([get('/config'), get('/menu')]);
     setState({ config, menu: menu.items });
-    document.title = `${config.siteName} | ${t('Homemade Mexican food, catering & swaps')}`;
+    document.title = `${config.siteName} | ${t('Homemade Mexican food & catering')}`;
     await refreshUserData();
   } catch (err) {
     app.replaceChildren(h('p', { class: 'container section' }, t('Sorry, the site could not load. Please refresh in a moment.')));
@@ -50,7 +49,6 @@ async function boot() {
   startRouter({
     '/': homeView,
     '/book': bookingView,
-    '/swap': swapView,
     '/account': accountView,
     '/admin': adminView,
   }, main, markActiveNav);

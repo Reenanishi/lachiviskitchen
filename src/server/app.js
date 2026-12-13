@@ -13,12 +13,11 @@ import * as menu from './routes/menu.js';
 import * as reviews from './routes/reviews.js';
 import * as bookings from './routes/bookings.js';
 import * as orders from './routes/orders.js';
-import * as swaps from './routes/swaps.js';
 import * as chat from './routes/chat.js';
 import * as admin from './routes/admin.js';
 
 // To add a feature: create src/server/routes/<feature>.js exporting register(router) and list it here.
-const modules = [meta, auth, menu, reviews, bookings, orders, swaps, chat, admin];
+const modules = [meta, auth, menu, reviews, bookings, orders, chat, admin];
 
 export const router = new Router();
 for (const m of modules) m.register(router);

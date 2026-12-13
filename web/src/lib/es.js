@@ -15,12 +15,12 @@ export const ES = {
   'Language': 'Idioma',
   'Switch language': 'Cambiar idioma',
   'Skip to content': 'Saltar al contenido',
-  'Homemade Mexican food, catering & swaps': 'Comida casera mexicana, banquetes e intercambios',
+  'Homemade Mexican food & catering': 'Comida casera mexicana y banquetes',
   'Homemade food, ': 'Comida casera, ',
   'made with love': 'hecha con amor',
   ' in our kitchen.': ' en nuestra cocina.',
-  '{site} cooks home-style Mexican food by the plate, the tray and the pound, and caters for gatherings. Order for pickup, book a chat or a catering day, and swap with neighbors.':
-    '{site} prepara comida mexicana casera por platillo, por charola y por libra, y también sirve para reuniones. Haz tu pedido para recoger, reserva una plática o un día de banquete, e intercambia con tus vecinos.',
+  '{site} cooks home-style Mexican food by the plate, the tray and the pound, and caters for gatherings. Order for pickup, or book a chat or a catering day.':
+    '{site} prepara comida mexicana casera por platillo, por charola y por libra, y también sirve para reuniones. Haz tu pedido para recoger, o reserva una plática o un día de banquete.',
   'See the menu': 'Ver el menú',
   'Book catering': 'Reservar banquete',
   'Homemade with love. Pickup & local delivery. Catering by request.': 'Hecho en casa con cariño. Para recoger y entrega local. Banquetes por encargo.',

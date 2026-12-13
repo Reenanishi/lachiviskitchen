@@ -196,10 +196,6 @@ dialog.drawer > .dialog-card { width: min(420px, 100vw); height: 100dvh; overflo
 .bubble.them { align-self: flex-start; background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 4px; }
 .chat-form { display: flex; gap: 0.5rem; padding: 0.6rem; border-top: 1px solid var(--line); }
 
-/* Swap */
-.swap-card { padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.4rem; }
-.swap-card .wants { background: var(--accent-soft); border-radius: 10px; padding: 0.4rem 0.7rem; font-size: 0.9rem; }
-
 .how { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
 .how .card { padding: 1.1rem; }
 .how .num { font-family: var(--display); font-size: 1.8rem; color: var(--primary); }

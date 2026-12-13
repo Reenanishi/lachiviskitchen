@@ -9,7 +9,7 @@ export function welcome(env, { user }) {
   return [{
     to: user.email,
     subject: `Welcome to ${site(env)}`,
-    text: `Hi ${user.name},\n\nThanks for joining ${site(env)}! You can now order, book a conversation or catering day, and swap with other members.\n\n- ${site(env)}`,
+    text: `Hi ${user.name},\n\nThanks for joining ${site(env)}! You can now order, and book a conversation or catering day.\n\n- ${site(env)}`,
   }];
 }
 
@@ -67,19 +67,4 @@ export function chatMessage(env, { user, body }) {
   }];
 }
 
-export function swapOffer(env, { swap, offer, owner: swapOwner, offerer }) {
-  return [{
-    to: swapOwner.email,
-    replyTo: offerer.email,
-    subject: `New swap offer for "${swap.title}"`,
-    text: `${offerer.name} offered: ${offer.offered}\n${offer.message ? `\n"${offer.message}"\n` : ''}\nOpen the Swap page to accept or decline.`,
-  }];
-}
 
-export function swapDecision(env, { swap, offer, decision, offerer }) {
-  return [{
-    to: offerer.email,
-    subject: `Your swap offer was ${decision}`,
-    text: `Your offer of "${offer.offered}" for "${swap.title}" was ${decision}.`,
-  }];
-}
