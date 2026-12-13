@@ -101,7 +101,7 @@ export function openCart({ reorderOf = null } = {}) {
     });
     lines.replaceChildren(...next);
     const total = cartTotal();
-    totalNum.textContent = money(total) + (hasUnpriced(cart) ? ` ${t('+ price on request')}` : '');
+    totalNum.textContent = total === 0 && hasUnpriced(cart) ? priceLabel(0) : money(total) + (hasUnpriced(cart) ? ` ${t('+ price on request')}` : '');
     note.hidden = !hasUnpriced(cart);
     if (lastTotal !== null && lastTotal !== total && !reducedMotion()) {
       totalNum.classList.remove('tick-up');
