@@ -18,7 +18,8 @@
     "db:migrate:sqlite": "node scripts/migrate-sqlite.js",
     "db:seed:sqlite": "node scripts/migrate-sqlite.js --seed",
     "dev:sqlite": "node scripts/dev-server.js",
-    "test:wrangler": "BASE_URL=http://localhost:8788 node --test \"test/integration/*.test.js\""
+    "test:wrangler": "BASE_URL=http://localhost:8788 node --test \"test/integration/*.test.js\"",
+    "food:build-sm": "node scripts/build-food-sm.js"
   },
   "dependencies": {
     "@huggingface/transformers": "^3.7.0"
