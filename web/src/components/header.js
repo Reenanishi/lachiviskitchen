@@ -39,8 +39,8 @@ export function renderTopbar() {
   const renderAccount = () => {
     const { user } = getState();
     accountSlot.replaceChildren(user
-      ? h('span', { class: 'row' },
-          h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => navigate('/account') }, icon('user', { size: 16 }), h('span', { class: 'hide-mobile' }, user.name.split(' ')[0])),
+      ? h('span', { class: 'account-actions' },
+          h('button', { class: 'btn btn-ghost btn-sm account-name', type: 'button', onclick: () => navigate('/account'), title: user.name }, icon('user', { size: 16 }), h('span', { class: 'hide-mobile' }, user.name.split(' ')[0])),
           h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: signOut }, t('Sign out')))
       : h('button', { class: 'btn btn-sm', type: 'button', onclick: () => requireAuth() }, t('Sign in')));
   };

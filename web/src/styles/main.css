@@ -83,7 +83,10 @@ textarea { resize: vertical; min-height: 84px; }
 .nav a { text-decoration: none; color: var(--ink); font-weight: 600; padding: 0.45rem 0.8rem; border-radius: 999px; }
 .nav a:hover { background: var(--accent-soft); }
 .nav a[aria-current='page'] { background: var(--accent); color: #fff; }
-.topbar-actions { margin-left: auto; display: flex; gap: 0.5rem; align-items: center; }
+.topbar-actions { margin-left: auto; display: flex; gap: 0.5rem; align-items: center; flex-wrap: nowrap; }
+.account-actions { display: inline-flex; align-items: center; gap: 0.35rem; flex-wrap: nowrap; white-space: nowrap; }
+.account-actions .btn { flex: none; }
+.account-name { max-width: 9rem; overflow: hidden; }
 .menu-toggle { display: none; }
 .hero { padding: 2.5rem 0 2rem; display: grid; grid-template-columns: 1.2fr 1fr; gap: 2rem; align-items: center; }
 .hero h1 { font-size: clamp(2rem, 5vw, 3.4rem); letter-spacing: -0.01em; }
