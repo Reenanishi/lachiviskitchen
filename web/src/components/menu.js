@@ -21,12 +21,33 @@ export const categoryClass = (item) => `cat-${slugify(categoryKey(item) || 'othe
 
 export const unitText = (item) => (item.priceCents > 0 ? t('per {unit}', { unit: t(item.unit) }) : '');
 
+/** Built-in dish photos ship as /food/<slug>.webp (640w) + /food/<slug>-sm.webp (360w). Custom owner URLs stay as-is. */
+function foodPictureAttrs(url, { large = false } = {}) {
+  const attrs = {
+    src: url,
+    alt: '',
+    width: large ? 640 : 360,
+    height: large ? 480 : 270,
+    decoding: 'async',
+    loading: large ? 'eager' : 'lazy',
+    fetchPriority: large ? 'high' : 'low',
+  };
+  if (typeof url === 'string' && /^\/food\/[^/]+\.webp$/.test(url) && !url.endsWith('-sm.webp')) {
+    const sm = url.replace(/\.webp$/, '-sm.webp');
+    attrs.srcset = `${sm} 360w, ${url} 640w`;
+    // Grid cards are ~240–320px; the detail sheet is roughly half the dialog (~480–520px).
+    attrs.sizes = large ? '(max-width: 600px) 100vw, 520px' : '(max-width: 600px) 46vw, 280px';
+    if (!large) attrs.src = sm; // default to the small file before the browser picks from srcset
+  }
+  return attrs;
+}
+
 /** Picture area: owner photo when set, otherwise the dish emoji on a per-category gradient. */
 export function itemArt(item, { large = false } = {}) {
   const art = h('div', { class: `item-art ${categoryClass(item)}${large ? ' item-art-lg' : ''}` });
   const emoji = h('span', { class: 'item-emoji', 'aria-hidden': 'true' }, item.emoji);
   if (item.imageUrl) {
-    const img = h('img', { src: item.imageUrl, alt: '', loading: 'lazy', decoding: 'async' });
+    const img = h('img', foodPictureAttrs(item.imageUrl, { large }));
     img.addEventListener('error', () => { img.remove(); art.append(emoji); });
     art.append(img);
   } else art.append(emoji);
@@ -71,7 +92,12 @@ export function addControl(item, { large = false } = {}) {
   };
   const add = (from, _e, fly = true) => {
     addToCart(itemToCartLine(item));
-    if (fly) flyToCart(from, { emoji: item.emoji, src: item.imageUrl }, () => pulse(document.querySelector('[data-cart-button]'), 'bump'));
+    if (fly) {
+      const url = item.imageUrl;
+      const sm = typeof url === 'string' && /^\/food\/[^/]+\.webp$/.test(url) && !url.endsWith('-sm.webp')
+        ? url.replace(/\.webp$/, '-sm.webp') : url;
+      flyToCart(from, { emoji: item.emoji, src: sm }, () => pulse(document.querySelector('[data-cart-button]'), 'bump'));
+    }
   };
   const ctl = { el, render };
   controls.add(ctl);
