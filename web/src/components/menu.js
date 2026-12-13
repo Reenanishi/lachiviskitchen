@@ -108,6 +108,7 @@ export function openItemDetail(item, origin) {
       h('h2', {}, itemName(item)),
       h('div', { class: 'detail-price' }, h('strong', { class: 'price' }, priceLabel(item.priceCents)), h('span', { class: 'muted small' }, unitText(item))),
       h('p', { class: 'detail-desc' }, itemDesc(item)),
+      item.imageUrl?.startsWith('/food/') ? h('p', { class: 'muted small' }, t('Illustrative picture. The real dish may look a little different.')) : null,
       item.priceCents === 0 ? h('p', { class: 'muted small' }, t('Price on request: we will confirm the price when we confirm your order.')) : null,
       h('div', { class: 'detail-actions' }, addControl(item, { large: true }))));
   openDialog(body, { variant: 'modal sheet', label: itemName(item), origin });

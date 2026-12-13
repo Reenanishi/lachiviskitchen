@@ -198,7 +198,7 @@ test('API flow', { skip }, async (t) => {
     assert.equal((await owner.req('POST', '/api/orders', { items: [{ menuItemId: first.id, quantity: 1 }] })).status, 422);
     assert.equal((await owner.req('PUT', `/api/admin/menu/${first.id}`, { available: true })).status, 200);
 
-    assert.equal(menu[0].imageUrl, null);
+    assert.equal(menu[0].imageUrl, `/food/${first.slug}.webp`, 'seeded with a default dish picture');
     assert.equal((await owner.req('PUT', `/api/admin/menu/${first.id}`, { imageUrl: '/photos/birria.jpg' })).status, 200);
     assert.equal((await owner.req('GET', '/api/menu')).data.items[0].imageUrl, '/photos/birria.jpg');
     assert.equal((await owner.req('PUT', `/api/admin/menu/${first.id}`, { imageUrl: 'javascript:alert(1)' })).status, 422);

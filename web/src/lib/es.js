@@ -55,6 +55,7 @@ export const ES = {
   'Using keyword search.': 'Usando búsqueda por palabras.',
   'Nothing matched. Try different words, or message us for a custom order!': 'No encontramos nada. Prueba otras palabras o escríbenos para un pedido especial.',
   'Ask for price': 'Pedir precio',
+  'Illustrative picture. The real dish may look a little different.': 'Imagen ilustrativa. El platillo real puede verse un poco diferente.',
   'per {unit}': 'por {unit}',
   '+ Add to cart': '+ Agregar al carrito',
   'Add to cart': 'Agregar al carrito',

@@ -6,4 +6,4 @@ CREATE TABLE IF NOT EXISTS d1_migrations(
   name       TEXT UNIQUE,
   applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
-INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0001_init.sql'), ('0002_seed_menu.sql'), ('0003_real_bilingual_menu.sql');
+INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0001_init.sql'), ('0002_seed_menu.sql'), ('0003_real_bilingual_menu.sql'), ('0004_menu_photos.sql');

@@ -43,6 +43,16 @@ test/                   unit + integration tests (run on SQLite)
 * To move to another SQLite host (Turso/libSQL, better-sqlite3, ...), write another adapter with the same interface and pass it as `env.DB`. Migrations keep working as-is.
 * The migration runner records applied files in `d1_migrations`, the same table wrangler uses, so a SQLite file and a D1 database stay interchangeable.
 
+## Menu, languages, pictures and branding
+
+* **Menu data** comes from `migrations/0003_real_bilingual_menu.sql` (78 items from the 13 menu cards, 12 categories) and `0004_menu_photos.sql` (default pictures). Every item has `name_es/name_en`, `description_es/description_en` and `category_es/category_en`. The "Incluye..." text is kept as the Spanish description. Proper dish names (Birria, Pozole, Mole, Carnitas...) stay as they are, with English explanations in the English description. The English texts are a first draft of the owner's cards, so review them.
+* **Prices.** Only the per-pound seafood items carry a price. `price_cents = 0` means "Ask for price" on the site, and the cart total shows "price on request". The owner sets real prices in the dashboard (Menu tab, price 0.00 keeps "Ask for price"). The 8 starred flavors on the Aguas frescas card are listed as "Starred flavors, ask which are available".
+* **Language toggle.** The EN/ES switch in the header is saved in `localStorage` (`lang`) and defaults to the browser language. UI text uses `t('English text')` with the Spanish dictionary in `web/src/lib/es.js`, and menu text is read from the database in the chosen language (`itemName`, `itemDesc`, `itemCategory` in `web/src/lib/i18n.js`). A unit test fails if a `t('...')` string has no Spanish entry. Customer emails and the order-item names saved on past orders stay in one language (Spanish dish names, English email text).
+* **Search** understands Spanish and English (`web/src/search/`): keyword search indexes both languages plus a Spanish/English food lexicon (`lexicon.js`), and the in-browser semantic model (English-only MiniLM) gets Spanish queries expanded with their English words, so "camarones", "shrimp", "postre" and "dessert" all work.
+* **Dish pictures.** `web/public/food/<slug>.webp` holds one AI-generated illustration per item (plated on a white plate or bowl, 640x480, about 50 KB each). The detail sheet says they are illustrative. To use a real photo, open the owner dashboard, Menu tab, and paste a photo URL for that item (an `https://` link or a `/path` served by the site). Clearing the field falls back to the emoji and gradient card for the category. Photos are validated server side (`imageUrl`).
+* **Branding.** The site name is "La Chivis's Kitchen" (`SITE_NAME` in `wrangler.toml`, used in titles, meta tags and emails). Logo files are in `web/public/` (`logo.webp`, `logo-sm.webp`, `favicon.ico`, `apple-touch-icon.png`, `og-image.jpg`), made from `assets/brand/logo-original.jpg`.
+* **Motion.** Card hover/press, detail sheet that grows from the clicked card, add-to-cart stepper, fly-to-cart, cart drawer, order success animation, skeleton loaders and scroll fade-in use CSS and the Web Animations API only (`web/src/lib/motion.js`, `main.css`) and are turned off with `prefers-reduced-motion`.
+
 ## Run locally
 
 Requires Node 22.13+.
@@ -141,10 +151,18 @@ With Pages, `wrangler.toml` is ignored (wrangler prints a warning), so set the `
 
 Normally tables are created with `npm run db:migrate:remote` (or the deploy command). If you cannot run wrangler, open the D1 database in the dashboard (Storage & Databases -> D1 -> `lachivis-kitchen` -> Console) and paste:
 
-1. `db/d1-schema.sql`: all of `migrations/` combined in order (tables, indexes, starter menu), one statement after another.
+1. `db/d1-schema.sql`: all of `migrations/` combined in order (tables, indexes, the real menu and its pictures), one statement after another.
 2. `db/d1-mark-migrated.sql`: records those migrations in `d1_migrations`. **Do not skip this step** if you will ever run `wrangler d1 migrations apply` or use a deploy command that does, otherwise wrangler tries to re-run `0001_init.sql` and fails with "table users already exists".
 
-These files live in `db/`, not `migrations/`, so wrangler never runs them. Use them only on an empty database. When you add a migration (`migrations/000N_<name>.sql`), append its statements to `db/d1-schema.sql` and its filename to the `INSERT` in `db/d1-mark-migrated.sql`, so the fallback stays in sync. Avoid `;` inside `--` comments in these files, as the console may split statements there.
+These files live in `db/`, not `migrations/`, so wrangler never runs them. Use them only on an empty database. When you add a migration (`migrations/000N_<name>.sql`), run `npm run db:build-schema`, which regenerates both files from `migrations/` (a unit test fails if they are out of date). Avoid `;` inside `--` comments in these files, as the console may split statements there.
+
+**Upgrading a database that already has 0001 and 0002** (for example the first deploy): run `npm run db:migrate:remote`, or paste `migrations/0003_real_bilingual_menu.sql` and then `migrations/0004_menu_photos.sql` into the D1 console one after the other, followed by:
+
+```sql
+INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0003_real_bilingual_menu.sql'), ('0004_menu_photos.sql');
+```
+
+Migration 0003 deletes the 12 placeholder menu items (past orders keep their text, the link to the item is cleared) and renames the menu columns. Run it once.
 
 ### Required secrets and settings
 
